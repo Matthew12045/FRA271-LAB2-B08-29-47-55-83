@@ -1,0 +1,2 @@
+Drive_Mode,Mode,Microstep_M,Target_Hz,Target_RPM,A_AllPass_Hz_s,A_AllPass_FullStep_Hz_s,A50_Hz_s,A50_FullStep_Hz_s,A50_Fit_FullStep_Hz_s,A50_Fit_CI_Lo_FullStep_Hz_s,A50_Fit_CI_Hi_FullStep_Hz_s,Fit_Note,N_Rises_Beyond_Noise,Max_Rise,Max_Rise_At_Hz_s,Jump_Pass_Rate,Notes,N_Trials,N_Invalid_Slots
+1,Full (1),1,800,240,NaN,NaN,NaN,NaN,NaN,NaN,NaN,no transition,0,0,NaN,0,no ramp slots,1,2

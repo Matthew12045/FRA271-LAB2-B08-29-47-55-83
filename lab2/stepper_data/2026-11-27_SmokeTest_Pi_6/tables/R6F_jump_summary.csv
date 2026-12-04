@@ -1,0 +1,2 @@
+Drive_Mode,Mode,Microstep_M,F_AllPass_Hz,F50_Hz,F50_Fit_Hz,F50_Fit_CI_Lo_Hz,F50_Fit_CI_Hi_Hz,Fit_Note,F_NonePass_Hz,F50_Speed_RPM,A_Eq_At_F50_FullStep_Hz_s,N_Rises_Beyond_Noise,Max_Rise,Max_Rise_At_Hz,Notes,N_Trials,N_Invalid_Slots,Max_Tested_Hz
+1,Full (1),1,200,400,NaN,NaN,NaN,separated,600,120,40000,0,0,NaN,,1,0,1200

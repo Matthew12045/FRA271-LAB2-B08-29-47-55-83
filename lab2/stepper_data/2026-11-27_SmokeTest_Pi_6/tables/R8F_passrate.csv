@@ -1,0 +1,4 @@
+Drive_Mode,Mode,Target_Hz,Accel_Hz_s,Microstep_M,Target_RPM,Accel_FullStep_Hz_s,N_Trials,N_Pass,N_Invalid,Pass_Rate,Mean_End_Lost_Steps
+1,Full (1),800,4000,1,240,4000,0,0,1,NaN,NaN
+1,Full (1),800,128000,1,240,128000,0,0,1,NaN,NaN
+1,Full (1),800,Inf,1,240,Inf,1,0,0,0,1619.01190044424

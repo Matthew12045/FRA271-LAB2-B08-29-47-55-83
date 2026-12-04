@@ -1,0 +1,4 @@
+Drive_Mode,Mode,Freq_Hz,Microstep_M,Speed_RPM,FullStep_Hz,A_Eq_FullStep_Hz_s,N_Trials,N_Pass,N_Invalid,Pass_Rate,Mean_End_Lost_Steps
+1,Full (1),200,1,60,200,10000,1,1,0,1,0.926373282545771
+1,Full (1),600,1,180,600,90000,1,0,0,0,1259.97131227588
+1,Full (1),1200,1,360,1200,360000,1,0,0,0,2618.3419408899

@@ -1,0 +1,7 @@
+Drive_Mode,Mode,Microstep_M,Target_Hz,Target_RPM,A_AllPass_Hz_s,A_AllPass_FullStep_Hz_s,A50_Hz_s,A50_FullStep_Hz_s,A50_Fit_FullStep_Hz_s,A50_Fit_CI_Lo_FullStep_Hz_s,A50_Fit_CI_Hi_FullStep_Hz_s,Fit_Note,N_Rises_Beyond_Noise,Max_Rise,Max_Rise_At_Hz_s,Jump_Pass_Rate,Notes,N_Runs,N_Min_Valid_Per_Point,N_Invalid_Slots
+1,Full (1),1,800,240,32000,32000,NaN,NaN,3246700.10574551,158.077579541283,66682837675.2505,x50 above max tested (extrapolated),0,0.1,128000,0,A50 > max tested,10,10,0
+1,Full (1),1,1000,300,8000,8000,NaN,NaN,329009.539923163,45030.1729506629,2403883.22467809,x50 above max tested (extrapolated),0,0.2,32000,0,A50 > max tested,10,10,0
+1,Full (1),1,1200,360,8000,8000,97005.8602566655,97005.8602566655,88497.0203568062,50269.0411631605,155796.140742235,ok,0,0.1,64000,0,,10,10,0
+2,Half (1/2),2,1600,240,64000,32000,NaN,NaN,227332.600578569,70554.929415482,732480.518568485,x50 above max tested (extrapolated),0,0,NaN,0,A50 > max tested,10,10,0
+2,Half (1/2),2,2000,300,128000,64000,228070.071843927,114035.035921963,NaN,NaN,NaN,separated,0,0,NaN,0,,10,10,0
+2,Half (1/2),2,2400,360,128000,64000,197402.985652216,98701.4928261081,NaN,NaN,NaN,separated,0,0,NaN,0,,10,10,0

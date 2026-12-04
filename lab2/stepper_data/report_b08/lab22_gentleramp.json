@@ -1,0 +1,249 @@
+{
+  "n_stalled": 25,
+  "n_turning": 21,
+  "n_stopped_at_once": 4,
+  "stopped_at_once_regimes": [
+    "physical_ceiling"
+  ],
+  "turning_regimes": [
+    "physical_ceiling",
+    "psc_glitch_2594",
+    "resonance_600"
+  ],
+  "slip_rpm_min": 671.13091289571412,
+  "slip_rpm_max": 678.03191865068266,
+  "full_n_turning": 16,
+  "full_turn_time_s_min": 0.435,
+  "full_turn_time_s_max": 4.684,
+  "full_end_rpm_max_abs": 0,
+  "half_n_turning": 5,
+  "half_end_rpm_min": 519.67075988900854,
+  "half_end_rpm_max": 530.83147980444323,
+  "runs": [
+    {
+      "file": "R8_accel4000_M1_Full_T1.csv",
+      "mode": "Full",
+      "regime": "physical_ceiling",
+      "turning": false,
+      "turn_time_s": 0,
+      "slip_rpm": null,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel4000_M1_Full_T2.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.436,
+      "slip_rpm": 678.03191865068266,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel4000_M1_Full_T3.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.493,
+      "slip_rpm": 677.54140645580753,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel4000_M1_Full_T4.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.435,
+      "slip_rpm": 677.47935269343975,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel4000_M1_Full_T5.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.487,
+      "slip_rpm": 677.02867319375207,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M1_Full_T1.csv",
+      "mode": "Full",
+      "regime": "physical_ceiling",
+      "turning": false,
+      "turn_time_s": 0,
+      "slip_rpm": null,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M1_Full_T2.csv",
+      "mode": "Full",
+      "regime": "physical_ceiling",
+      "turning": false,
+      "turn_time_s": 0,
+      "slip_rpm": null,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M1_Full_T3.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.888,
+      "slip_rpm": 676.06389440038811,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M1_Full_T4.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 0.894,
+      "slip_rpm": 675.82388064220856,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M1_Full_T5.csv",
+      "mode": "Full",
+      "regime": "physical_ceiling",
+      "turning": false,
+      "turn_time_s": 0,
+      "slip_rpm": null,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel1000_M1_Full_T1.csv",
+      "mode": "Full",
+      "regime": "resonance_600",
+      "turning": true,
+      "turn_time_s": 2.291,
+      "slip_rpm": 673.81741204921616,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel1000_M1_Full_T2.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 2.006,
+      "slip_rpm": 674.6880619662636,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel1000_M1_Full_T3.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 1.257,
+      "slip_rpm": 673.73459697779754,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel1000_M1_Full_T4.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 1.938,
+      "slip_rpm": 674.88454247649634,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel1000_M1_Full_T5.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 1.952,
+      "slip_rpm": 674.32131706160078,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel500_M1_Full_T1.csv",
+      "mode": "Full",
+      "regime": "resonance_600",
+      "turning": true,
+      "turn_time_s": 4.684,
+      "slip_rpm": 673.63872802240439,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel500_M1_Full_T2.csv",
+      "mode": "Full",
+      "regime": "resonance_600",
+      "turning": true,
+      "turn_time_s": 2.521,
+      "slip_rpm": 671.13091289571412,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel500_M1_Full_T3.csv",
+      "mode": "Full",
+      "regime": "psc_glitch_2594",
+      "turning": true,
+      "turn_time_s": 3.814,
+      "slip_rpm": 673.84463994024964,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel500_M1_Full_T4.csv",
+      "mode": "Full",
+      "regime": "resonance_600",
+      "turning": true,
+      "turn_time_s": 4.304,
+      "slip_rpm": 673.18995785811239,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel500_M1_Full_T5.csv",
+      "mode": "Full",
+      "regime": "resonance_600",
+      "turning": true,
+      "turn_time_s": 2.767,
+      "slip_rpm": 671.25814561231061,
+      "end_rpm": 0
+    },
+    {
+      "file": "R8_accel2000_M2_Half_T3.csv",
+      "mode": "Half",
+      "regime": "physical_ceiling",
+      "turning": true,
+      "turn_time_s": 1.167,
+      "slip_rpm": 674.40010684279889,
+      "end_rpm": 522.80971708130755
+    },
+    {
+      "file": "R8_accel2000_M2_Half_T5.csv",
+      "mode": "Half",
+      "regime": "physical_ceiling",
+      "turning": true,
+      "turn_time_s": 1.088,
+      "slip_rpm": 674.11205084578182,
+      "end_rpm": 530.83147980444323
+    },
+    {
+      "file": "R8_accel1000_M2_Half_T1.csv",
+      "mode": "Half",
+      "regime": "physical_ceiling",
+      "turning": true,
+      "turn_time_s": 2.055,
+      "slip_rpm": 674.400106842799,
+      "end_rpm": 520.71707721845689
+    },
+    {
+      "file": "R8_accel500_M2_Half_T3.csv",
+      "mode": "Half",
+      "regime": "physical_ceiling",
+      "turning": true,
+      "turn_time_s": 1.338,
+      "slip_rpm": 674.74888275525086,
+      "end_rpm": 526.29743804349994
+    },
+    {
+      "file": "R8_accel500_M2_Half_T4.csv",
+      "mode": "Half",
+      "regime": "physical_ceiling",
+      "turning": true,
+      "turn_time_s": 1.128,
+      "slip_rpm": 673.70256369115123,
+      "end_rpm": 519.67075988900854
+    }
+  ]
+}
