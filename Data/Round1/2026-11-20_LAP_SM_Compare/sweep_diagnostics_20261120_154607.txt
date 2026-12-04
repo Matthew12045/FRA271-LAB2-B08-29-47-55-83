@@ -1,0 +1,22 @@
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Warning: An error occurred while evaluating "register_cortexm4" in "/Users/matthurindo/Documents/MATLAB/waijung_18.11a/targets/stm32f4_target/stm32f4/src/register_cortexm4.p": Support for the RTW.HWDeviceRegistry class has been removed. For information about upgrading data definitions for your hardware, see Upgrade Data Definitions for Hardware Devices. 
+This custom registration is not loaded.
+Warning: Warning: An error occurred while evaluating "register_cortexm0" in "/Users/matthurindo/Documents/MATLAB/waijung_18.11a/targets/stm32f0_target/stm32f0/src/register_cortexm0.p": Support for the RTW.HWDeviceRegistry class has been removed. For information about upgrading data definitions for your hardware, see Upgrade Data Definitions for Hardware Devices. 
+This custom registration is not loaded.
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
+Warning: Source 'MotorXploer_dcmotorlab/Host Serial Rx1' specifies that its sample time (-1) is back-inherited. Specify the sample time of sources explicitly. 
+Warning: Parameter precision loss occurred for 'Gain' of 'MotorXploer_dcmotorlab/Subsystem/Speed to volts'.  The original value of the parameter, 0.01, cannot be represented exactly using the run-time data type single. The value is quantized to 0.009999999776482582. Quantization error occurred with an absolute difference of 2.2351741811588166e-10 and a relative difference of 2.23517418115882e-08. 
+MotorXploer: stop command sent (PWM Range = 0).
