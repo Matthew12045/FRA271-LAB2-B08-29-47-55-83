@@ -1,0 +1,15 @@
+Experiment,Mode,Freq_Hz,Theory_RPM,Old_Abs_Mean_RPM,Old_Abs_Error_Pct,Signed_Mean_RPM,Signed_Error_Pct,Neg_Samples_Pct,Note
+R3 (400 Hz),Full (1),400,120.0,119.9929,-0.006,119.9929,-0.0059,0.0,Clean synced
+R3 (400 Hz),Half (1/2),400,60.0,60.0027,0.005,60.0027,0.0045,0.0,Clean synced
+R3 (400 Hz),1/4,400,30.0,30.0016,0.005,30.0016,0.0054,0.0,Clean synced
+R3 (400 Hz),1/8,400,15.0,14.9996,-0.003,14.9996,-0.0027,0.0,Clean synced
+R3 (400 Hz),1/16,400,7.5,8.0048,6.731,7.5001,0.0009,3.32,Exact zero-mean quantization
+R3 (400 Hz),1/32,400,3.75,4.1141,9.711,3.753,0.0787,2.27,Exact zero-mean quantization
+R4_R5,Full (1),200,60.0,65.2655,8.776,60.0006,0.001,17.27,Low-freq torsional ringing (17.3% neg)
+R4_R5,Full (1),600,180.0,129.4647,-28.075,180.0049,0.0027,18.86,2/5 stalled separated; 3/5 synced exact
+R4_R5,Half (1/2),200,30.0,41.3055,37.685,30.0006,0.002,21.15,Severe low-freq ringing (21.2% neg)
+R4_R5,Half (1/2),600,90.0,91.8292,2.032,89.9957,-0.0047,7.16,Mid-band resonance ringing (7.2% neg)
+R4_R5,1/4,600,45.0,53.2422,18.316,45.0269,0.0597,20.91,Mid-band resonance ringing (20.9% neg)
+R4_R5,1/16,200,3.75,4.1425,10.465,3.7592,0.2441,2.34,Microstep low-speed quantization
+R4_R5,1/32,200,1.875,2.0447,9.049,1.8726,-0.1302,1.13,1/32 slowest speed (1.875 RPM)
+R4_R5,1/32,400,3.75,4.1632,11.019,3.7518,0.0488,2.44,1/32 @ 400 Hz
