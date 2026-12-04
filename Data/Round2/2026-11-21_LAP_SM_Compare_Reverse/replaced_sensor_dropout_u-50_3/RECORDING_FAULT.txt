@@ -1,0 +1,1 @@
+21-Nov-2026 22:42:16  /Users/matthurindo/Desktop/RMX/lab/DCmotorlab/Data/Round2/2026-11-21_LAP_SM_Compare_Reverse/LAP_Exp4_Slider1Hz_u-50_3.mat: the current sensor read below 500 counts in 17 % of the samples (motor and sensor supply off?). Recorders stopped.

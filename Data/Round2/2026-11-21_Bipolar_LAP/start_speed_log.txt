@@ -1,0 +1,7 @@
+2026-11-21 15:09:11  Bipolar_LAP_5Hz_1.mat  full-reverse probe before the run: 237.9 rad/s after 1 probe(s), limit 242
+2026-11-21 15:11:52  Bipolar_LAP_5Hz_2.mat  full-reverse probe before the run: 231.4 rad/s after 1 probe(s), limit 242
+2026-11-21 15:14:32  Bipolar_LAP_5Hz_3.mat  full-reverse probe before the run: 233.3 rad/s after 1 probe(s), limit 242
+2026-11-21 15:17:14  Bipolar_LAP_5Hz_4.mat  full-reverse probe before the run: 237.8 rad/s after 1 probe(s), limit 242
+2026-11-21 15:19:55  Bipolar_LAP_5Hz_5.mat  full-reverse probe before the run: 239.9 rad/s after 1 probe(s), limit 242
+2026-11-21 15:44:39  Bipolar_LAP_10Hz_1.mat  full-reverse probe before the run: 241.4 rad/s after 7 probe(s), limit 242
+2026-11-21 16:26:20  Bipolar_LAP_50Hz_1.mat  full-reverse probe before the run: 242.0 rad/s after 26 probe(s), limit 242

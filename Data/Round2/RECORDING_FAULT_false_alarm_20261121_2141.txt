@@ -1,0 +1,1 @@
+21-Nov-2026 21:41:58  /Users/matthurindo/Desktop/RMX/lab/DCmotorlab/Data/Round2/2026-11-21_LAP_SM_Compare_Reverse/LAP_Warmup_1.mat: the board echoed a different PWM command in 43 % of the samples. Recorders stopped.
