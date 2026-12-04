@@ -1,0 +1,60 @@
+
+=== Lab 2.2 Stepper Motor Automated Runner ===
+Output folder : /Users/matthurindo/Desktop/RMX/lab/DCmotorlab/lab2/stepper_data/2026-11-27_StartFromRest_R6F_Pi
+Serial port   : /dev/ttys001
+Encoder sign  : +1 (Motor Angular Velocity is multiplied by this before saving)
+Queued runs   : 20 (estimated wall-clock ~54.2 min with pacing on)
+Safety check  : verify 5V_SEL=E5V, 3.3V step-down, DRV8825 current limit, and motor clear.
+
+[ 1/20] R6F_jump_M2_Half_T1                (StopTime=153s) ... Model 'R6F_R8F_StartFromRest' was exported from R2026a to R2025b. To find blocks that were removed during the export operation, <a href="matlab:slexportprevious.utils.displayReplacedBlocks('R6F_R8F_StartFromRest')">click here</a>. Save the model to remove this notification.
+[Warning: Source 'R6F_R8F_StartFromRest/Host Serial Rx1' specifies that its
+sample time (-1) is back-inherited. Specify the sample time of sources
+explicitly.
+Suggested Actions:
+    • Set 'Source block specifies -1 sample time' to 'none' to disable this
+    diagnostic - Fix
+] 
+[> In run_stepper_labs>execute_job (line 379)
+In run_stepper_labs (line 128)
+In collect_r6f (line 4)
+In run (line 100)] 
+[Warning: An error occurred while evaluating "register_cortexm4" in
+"/Users/matthurindo/Documents/MATLAB/waijung_18.11a/targets/stm32f4_target/stm32f4/src/register_cortexm4.p":
+Support for the RTW.HWDeviceRegistry class has been removed. For information
+about upgrading data definitions for your hardware, see <a
+href="matlab:helpview(fullfile(docroot,'toolbox','rtw','helptargets.map'),'upgrade_data_defns_for_hw_devices')">Upgrade
+Data Definitions for Hardware Devices</a>.
+This custom registration is not loaded.] 
+[> In coder.targetreg.internal.TargetRegistry/refresh
+In coder.targetreg.internal/TargetRegistry/refreshToolchain
+In coder.make.internal.getToolchainInfos (line 12)
+In coder.make.internal.getToolchainRegistry>loc_getToolchainsInRegistry (line 43)
+In coder.make.internal.getToolchainRegistry (line 12)
+In coder.make.internal.getDefaultToolchain (line 61)
+In coder.internal/DefaultCompInfo
+In coder.internal.DefaultCompInfo.createDefaultCompInfo
+In slsf (line 136)
+In run_stepper_labs>execute_job (line 379)
+In run_stepper_labs (line 128)
+In collect_r6f (line 4)
+In run (line 100)] 
+[Warning: An error occurred while evaluating "register_cortexm0" in
+"/Users/matthurindo/Documents/MATLAB/waijung_18.11a/targets/stm32f0_target/stm32f0/src/register_cortexm0.p":
+Support for the RTW.HWDeviceRegistry class has been removed. For information
+about upgrading data definitions for your hardware, see <a
+href="matlab:helpview(fullfile(docroot,'toolbox','rtw','helptargets.map'),'upgrade_data_defns_for_hw_devices')">Upgrade
+Data Definitions for Hardware Devices</a>.
+This custom registration is not loaded.] 
+[> In coder.targetreg.internal.TargetRegistry/refresh
+In coder.targetreg.internal/TargetRegistry/refreshToolchain
+In coder.make.internal.getToolchainInfos (line 12)
+In coder.make.internal.getToolchainRegistry>loc_getToolchainsInRegistry (line 43)
+In coder.make.internal.getToolchainRegistry (line 12)
+In coder.make.internal.getDefaultToolchain (line 61)
+In coder.internal/DefaultCompInfo
+In coder.internal.DefaultCompInfo.createDefaultCompInfo
+In slsf (line 136)
+In run_stepper_labs>execute_job (line 379)
+In run_stepper_labs (line 128)
+In collect_r6f (line 4)
+In run (line 100)] 
