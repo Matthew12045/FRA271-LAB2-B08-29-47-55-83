@@ -1,0 +1,245 @@
+{
+  "record": {
+    "file": "Noload_100Hz_steps-5to-100_1.mat",
+    "folder": "Data/Round2/2026-11-21_Noload_Reverse",
+    "signal": "Motor Angular Velocity",
+    "units": "rad/s",
+    "sign": "abs(), as F18 (reverse run)",
+    "samplesAboveZero": 4270,
+    "fsHz": 1000,
+    "samples": 116001,
+    "durationS": 116,
+    "figure": "report Fig 16, F18_lowpass_filter_effect.png"
+  },
+  "windows": {
+    "step": {
+      "what": "F18 (a): 0.3 s before to 1.2 s after the first sample at 50 % duty",
+      "firstSample": 65701,
+      "lastSample": 67201,
+      "fromS": 65.7,
+      "toS": 67.2,
+      "stepAtS": 66,
+      "samples": 1501
+    },
+    "settled": {
+      "what": "F18 (b) statistics: the is_steady samples at 50 % duty",
+      "firstSample": 69501,
+      "lastSample": 73900,
+      "fromS": 69.5,
+      "toS": 73.899,
+      "samples": 4400
+    },
+    "record": {
+      "what": "the whole run; both filters start from rest at t = 0",
+      "samples": 116001,
+      "lastDutyChangeS": 114,
+      "lastDutyFromPct": -100,
+      "lastDutyToPct": 0
+    }
+  },
+  "circuit": {
+    "R1": 11300,
+    "R2": 11300,
+    "Cg": 1E-6,
+    "Cf": 2E-6,
+    "blocks": {
+      "R1": "R1 11.3 kΩ",
+      "R2": "R2 11.3 kΩ",
+      "Cg": "C1 1 µF",
+      "Cf": "C2 2 µF (feedback)"
+    },
+    "wiring": "R1 from the source to node A, R2 from A to the op-amp + input, Cg from + to ground, Cf from A to the op-amp output, output tied to the - input",
+    "fnHz": 9.95925128492374,
+    "Q": 0.70710678118654757,
+    "dB50": -28.036563327389711,
+    "dB100": -40.071359624780825,
+    "dcDelayMs": 22.599999999999998
+  },
+  "digital": {
+    "order": 2,
+    "fcHz": 10,
+    "fsHz": 1000,
+    "b": [
+      0.000944691843840155,
+      0.00188938368768031,
+      0.000944691843840155
+    ],
+    "a": [
+      1,
+      -1.911197067426073,
+      0.91497583480143363
+    ],
+    "dB50": -28.103515449579923,
+    "dB100": -40.579710273676774,
+    "dcDelayMs": 22.500502686794675
+  },
+  "model": {
+    "file": "lowpass_10Hz_sallen_key.slx",
+    "feed": {
+      "block": "Recorded speed (From Workspace)",
+      "variable": "speed_rec",
+      "sampleTimeS": 0.001,
+      "interpolate": "off",
+      "speedToVolts": 0.01,
+      "voltsToSpeed": 100
+    },
+    "output": "logged signal \"Analog circuit\" (Vout x 100 rad/s per V)",
+    "savedSolver": {
+      "solver": "ode23t",
+      "relTol": "1e-3",
+      "absTol": "auto",
+      "maxStep": "1e-3",
+      "converterInput": "provide",
+      "converterDerivativesGiven": "0"
+    },
+    "savedRun": {
+      "seconds": 3.6770468333333333,
+      "inputErr": 0,
+      "solverPoints": 243334
+    },
+    "tightSolver": {
+      "relTol": "1e-9",
+      "absTol": "1e-12",
+      "maxStep": "1e-4"
+    },
+    "tightRun": {
+      "seconds": 7.810326166666667,
+      "inputErr": 0,
+      "solverPoints": 4.782664E+6
+    }
+  },
+  "results": {
+    "simscapeVsDigital": {
+      "step": {
+        "rms": 0.10535533210722352,
+        "max": 0.45205145432180416,
+        "maxAtS": 66.155
+      },
+      "settled": {
+        "rms": 0.0785381189719634,
+        "max": 0.24718275139306911,
+        "maxAtS": 73.05
+      },
+      "record": {
+        "rms": 0.09937796446942096,
+        "max": 3.7700381185425016,
+        "maxAtS": 114.205
+      }
+    },
+    "simscapeVsDigitalDelayed": {
+      "step": {
+        "rms": 0.029547111904788363,
+        "max": 0.1090573340110268,
+        "maxAtS": 66.17
+      },
+      "settled": {
+        "rms": 0.024836039300606124,
+        "max": 0.071981080571461575,
+        "maxAtS": 73.066
+      },
+      "record": {
+        "rms": 0.025125566745125567,
+        "max": 0.59831427357389444,
+        "maxAtS": 114.23
+      }
+    },
+    "simscapeTightVsDigital": {
+      "step": {
+        "rms": 0.10124232137942893,
+        "max": 0.4230633288479595,
+        "maxAtS": 66.155
+      },
+      "settled": {
+        "rms": 0.0813796132675273,
+        "max": 0.24583181269198917,
+        "maxAtS": 73.05
+      },
+      "record": {
+        "rms": 0.093484193203760849,
+        "max": 3.7068615921083676,
+        "maxAtS": 114.204
+      }
+    },
+    "simscapeVsExact": {
+      "step": {
+        "rms": 0.017190725442845913,
+        "max": 0.062618192834065667,
+        "maxAtS": 66.17
+      },
+      "settled": {
+        "rms": 0.014019027842987355,
+        "max": 0.037858624857278755,
+        "maxAtS": 73.065
+      },
+      "record": {
+        "rms": 0.015787615436965632,
+        "max": 0.27443380036901388,
+        "maxAtS": 114.23
+      }
+    },
+    "simscapeTightVsExact": {
+      "step": {
+        "rms": 7.7840471769588E-7,
+        "max": 2.577909995693517E-6,
+        "maxAtS": 66.18
+      },
+      "settled": {
+        "rms": 6.6039868007029266E-7,
+        "max": 2.3132257069846673E-6,
+        "maxAtS": 73.075
+      },
+      "record": {
+        "rms": 8.818452561519679E-7,
+        "max": 3.59533503662135E-5,
+        "maxAtS": 114.25
+      }
+    },
+    "modelDigitalBlockVsDesign": {
+      "step": {
+        "rms": 0.00090065771487065163,
+        "max": 0.00099114921817999857,
+        "maxAtS": 66.261
+      },
+      "settled": {
+        "rms": 0.00096993762158189732,
+        "max": 0.00098725209939232172,
+        "maxAtS": 72.664
+      },
+      "record": {
+        "rms": 0.0011157125244789365,
+        "max": 0.0022736719293448004,
+        "maxAtS": 112.376
+      }
+    },
+    "simscapeVsLogged": {
+      "step": {
+        "rms": 0.090896686980154615,
+        "max": 0.38958665554224581,
+        "maxAtS": 66.155
+      },
+      "settled": {
+        "rms": 0.06953492020669344,
+        "max": 0.21261691500342295,
+        "maxAtS": 73.05
+      }
+    },
+    "loggedVsDigital": {
+      "step": {
+        "rms": 0.017685308113469675,
+        "max": 0.070538505131978013,
+        "maxAtS": 66.166
+      },
+      "settled": {
+        "rms": 0.012870097307071336,
+        "max": 0.0370060845282012,
+        "maxAtS": 73.053
+      }
+    },
+    "lagMs": 0.56348508188534507,
+    "lagExpectedMs": 0.59949731320532251
+  },
+  "method": "Raw speed of the record, abs() as in F18, rad/s, 1 kHz: sample k set at t = (k - 1) ms as speed_rec = [t u] (model workspace, this run only) for the model's From Workspace block (1 ms, no interpolation), so each sample is held for 1 ms; no resampling. The Simscape output was read at the same 1 kHz instants and compared with filter(b, a, u), butter(2, 10/500), on the same samples; RMS and maximum of the difference in rad/s over the F18 windows. Reported numbers: the model's own solver settings. Delay: the shift of the digital output (spline, 0 to 3 ms) that gives the smallest RMS over the step window. Solver check: tight-tolerance run and the exact zero-order-hold response of the circuit (R, C and wiring read from the model).",
+  "captionTh": "เมื่อป้อนความเร็วดิบช่วงเปลี่ยน Duty จาก 40% เป็น 50% ที่ PWM 100 Hz (−0.3 ถึง 1.2 s) ผลจาก Simscape ต่างจากตัวกรองดิจิทัล RMS 0.11 rad/s สูงสุด 0.45 rad/s โดยช้ากว่าประมาณ 0.6 ms (0.5 ms มาจากการคงค่าแต่ละตัวอย่างไว้ 1 ms)",
+  "png": "App_sallen_key_check.png",
+  "generated": "2026-11-26 08:07"
+}

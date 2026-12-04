@@ -1,0 +1,284 @@
+{
+ "method": "Readouts transcribed from each screenshot by eye, values exactly as displayed, then compared with the OCR of lab23_round2.py; where the two differed the image was read again.",
+ "n": 39,
+ "readouts": {
+  "3000_1_F.png": {
+   "timebase": "500µs",
+   "centre_time": "730µs",
+   "x1": "1.930ms",
+   "x2": "1.480ms",
+   "dx": "450.0µs",
+   "dy": "12.60V"
+  },
+  "3000_1_F_2.png": {
+   "timebase": "500µs",
+   "centre_time": "310µs",
+   "x1": "1.910ms",
+   "x2": "1.470ms",
+   "dx": "440.0µs"
+  },
+  "3000_1_F_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-2.81ms",
+   "x1": "-4.550ms",
+   "x2": "-4.070ms",
+   "dx": "480.0µs"
+  },
+  "3000_1_R.png": {
+   "timebase": "500µs",
+   "centre_time": "0ps",
+   "x1": "460.0µs",
+   "x2": "-60.00µs",
+   "dx": "520.0µs",
+   "dy": "12.60V"
+  },
+  "3000_1_R_2.png": {
+   "timebase": "500µs",
+   "centre_time": "-1.16ms",
+   "x1": "440.0µs",
+   "x2": "-50.00µs",
+   "dx": "490.0µs"
+  },
+  "3000_1_R_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-4.3ms",
+   "x1": "-6.050ms",
+   "x2": "-5.530ms",
+   "dx": "520.0µs"
+  },
+  "3000_2_F.png": {
+   "timebase": "500µs",
+   "centre_time": "730µs",
+   "x1": "2.930ms",
+   "x2": "2.490ms",
+   "dx": "440.0µs",
+   "dy": "15.20V"
+  },
+  "3000_2_F_2.png": {
+   "timebase": "500µs",
+   "centre_time": "860µs",
+   "x1": "2.460ms",
+   "x2": "2.920ms",
+   "dx": "460.0µs"
+  },
+  "3000_2_F_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-2.8ms",
+   "x1": "-3.530ms",
+   "x2": "-3.080ms",
+   "dx": "450.0µs"
+  },
+  "3000_2_R.png": {
+   "timebase": "500µs",
+   "centre_time": "0ps",
+   "x1": "1.480ms",
+   "x2": "940.0µs",
+   "dx": "540.0µs",
+   "dy": "12.60V"
+  },
+  "3000_2_R_2.png": {
+   "timebase": "500µs",
+   "centre_time": "-1.16ms",
+   "x1": "-1.530ms",
+   "x2": "-2.060ms",
+   "dx": "530.0µs"
+  },
+  "3000_2_R_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-2.8ms",
+   "x1": "-5.060ms",
+   "x2": "-4.550ms",
+   "dx": "510.0µs"
+  },
+  "3000_3_F.png": {
+   "timebase": "500µs",
+   "centre_time": "710µs",
+   "x1": "3.910ms",
+   "x2": "3.460ms",
+   "dx": "450.0µs"
+  },
+  "3000_3_F_2.png": {
+   "timebase": "500µs",
+   "centre_time": "860µs",
+   "x1": "460.0µs",
+   "x2": "920.0µs",
+   "dx": "460.0µs"
+  },
+  "3000_3_F_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-2.8ms",
+   "x1": "-2.540ms",
+   "x2": "-2.070ms",
+   "dx": "470.0µs"
+  },
+  "3000_3_R.png": {
+   "timebase": "500µs",
+   "centre_time": "0ps",
+   "x1": "2.470ms",
+   "x2": "1.920ms",
+   "dx": "550.0µs",
+   "dy": "12.60V"
+  },
+  "3000_3_R_2.png": {
+   "timebase": "500µs",
+   "centre_time": "860µs",
+   "x1": "-1.070ms",
+   "x2": "-520.0µs",
+   "dx": "550.0µs"
+  },
+  "3000_3_R_3.png": {
+   "timebase": "500µs",
+   "centre_time": "-2.8ms",
+   "x1": "-4.070ms",
+   "x2": "-3.530ms",
+   "dx": "540.0µs"
+  },
+  "6000_1_F.png": {
+   "timebase": "200µs",
+   "centre_time": "-2.32ms",
+   "x1": "-2.216ms",
+   "x2": "-2.000ms",
+   "dx": "216.0µs"
+  },
+  "6000_1_F_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-3.456ms",
+   "x2": "-3.688ms",
+   "dx": "232.0µs"
+  },
+  "6000_1_F_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-4.928ms",
+   "x2": "-5.160ms",
+   "dx": "232.0µs"
+  },
+  "6000_1_P.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-2.976ms",
+   "x2": "-4.436ms",
+   "dx": "1.460ms"
+  },
+  "6000_1_R.png": {
+   "timebase": "200µs",
+   "centre_time": "-2.32ms",
+   "x1": "-2.972ms",
+   "x2": "-2.728ms",
+   "dx": "244.0µs"
+  },
+  "6000_1_R_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.632ms",
+   "x1": "-4.172ms",
+   "x2": "-4.436ms",
+   "dx": "264.0µs"
+  },
+  "6000_1_R_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-5.636ms",
+   "x2": "-5.892ms",
+   "dx": "256.0µs"
+  },
+  "6000_2_F.png": {
+   "timebase": "200µs",
+   "centre_time": "-1.824ms",
+   "x1": "-1.508ms",
+   "x2": "-1.748ms",
+   "dx": "240.0µs"
+  },
+  "6000_2_F_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-2.976ms",
+   "x2": "-3.192ms",
+   "dx": "216.0µs"
+  },
+  "6000_2_F_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-4.456ms",
+   "x2": "-4.648ms",
+   "dx": "192.0µs"
+  },
+  "6000_2_P.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-2.480ms",
+   "x2": "-3.944ms",
+   "dx": "1.464ms"
+  },
+  "6000_2_R.png": {
+   "timebase": "200µs",
+   "centre_time": "-2.552ms",
+   "x1": "-2.228ms",
+   "x2": "-2.476ms",
+   "dx": "248.0µs"
+  },
+  "6000_2_R_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-3.688ms",
+   "x2": "-3.956ms",
+   "dx": "268.0µs"
+  },
+  "6000_2_R_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-5.152ms",
+   "x2": "-5.396ms",
+   "dx": "244.0µs"
+  },
+  "6000_3_F.png": {
+   "timebase": "200µs",
+   "centre_time": "-2.064ms",
+   "x1": "-1.032ms",
+   "x2": "-1.268ms",
+   "dx": "236.0µs"
+  },
+  "6000_3_F_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-3.956ms",
+   "x2": "-4.168ms",
+   "dx": "212.0µs"
+  },
+  "6000_3_F_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-3.940ms",
+   "x2": "-4.168ms",
+   "dx": "228.0µs"
+  },
+  "6000_3_P.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-3.444ms",
+   "x2": "-4.924ms",
+   "dx": "1.480ms"
+  },
+  "6000_3_R.png": {
+   "timebase": "200µs",
+   "centre_time": "-2.064ms",
+   "x1": "-1.752ms",
+   "x2": "-2.000ms",
+   "dx": "248.0µs"
+  },
+  "6000_3_R_2.png": {
+   "timebase": "200µs",
+   "centre_time": "-3.636ms",
+   "x1": "-4.648ms",
+   "x2": "-4.924ms",
+   "dx": "276.0µs"
+  },
+  "6000_3_R_3.png": {
+   "timebase": "200µs",
+   "centre_time": "-5.044ms",
+   "x1": "-4.640ms",
+   "x2": "-4.920ms",
+   "dx": "280.0µs"
+  }
+ }
+}

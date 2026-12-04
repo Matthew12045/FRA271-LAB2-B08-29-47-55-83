@@ -1,0 +1,47 @@
+quantity,SM,LAP,unit
+"speed at u=+50%, 50 Hz",70.4532908523158,90.8808271965106,rad/s
+"speed at u=+50%, 200 Hz",68.187055232721,86.9672093907476,rad/s
+"speed at u=+50%, 1140 Hz",66.1632019383408,82.7864348773277,rad/s
+"speed at u=+50%, 5070 Hz",65.4245619810386,79.2623147802515,rad/s
+"speed at u=+50%, 20000 Hz",67.3196898875457,68.886107016356,rad/s
+"speed ripple amplitude at u=+50%, 50 Hz",30.8845527405365,41.9035956740516,rad/s
+"current ripple amplitude at u=+50%, 50 Hz (reported)",3.35333340419926,4.3902212584864,A
+"current ripple amplitude at u=0%, 50 Hz (reported)",0.000707453443719815,6.15324148292044,A
+"speed ripple amplitude at u=+50%, 200 Hz",4.5419061042782,6.32349594267219,rad/s
+"current ripple amplitude at u=+50%, 200 Hz (reported)",0.834697344601173,1.14082893688334,A
+"current ripple amplitude at u=0%, 200 Hz (reported)",0.000214725871224031,1.67374120533138,A
+"mean current at u=0%, 2130 Hz",-0.00010470719934979,-0.023480324816087,A
+"mean current at u=0%, 5070 Hz",-0.00234682663901191,-0.0601771963002621,A
+"mean current at u=0%, 20000 Hz",0.000481924528131822,-0.139410747988238,A
+"first motion forward, 200 Hz",20,12,% duty
+"first motion reverse, 200 Hz",-20,-20,% duty
+"speed slope forward, 200 Hz",2.52666137442877,2.54873040464696,rad/s per %
+"speed slope reverse, 200 Hz",2.48365503967102,2.55770750055236,rad/s per %
+"speed at u=-100%, 200 Hz",-200.015455858555,-183.886891090797,rad/s
+"speed at u=-60%, 200 Hz",-99.0950253108533,-80.2276839094165,rad/s
+"speed at u=+60%, 200 Hz",101.047041750769,111.058343422782,rad/s
+"speed at u=+100%, 200 Hz",203.462360213054,214.321061347279,rad/s
+"first motion forward, 2000 Hz",28,24,% duty
+"first motion reverse, 2000 Hz",-40,-40,% duty
+"speed slope forward, 2000 Hz",2.63582479812496,2.68047039269503,rad/s per %
+"speed slope reverse, 2000 Hz",2.58210325404868,2.55166908662836,rad/s per %
+"speed at u=-100%, 2000 Hz",-197.572105021053,-188.199629279036,rad/s
+"speed at u=-60%, 2000 Hz",-93.1832250423304,-85.5333117339496,rad/s
+"speed at u=+60%, 2000 Hz",100.33891374161,108.426186953494,rad/s
+"speed at u=+100%, 2000 Hz",207.81219380785,216.940779353721,rad/s
+"first motion forward, 20000 Hz",40,40,% duty
+"first motion reverse, 20000 Hz",-40,-40,% duty
+"speed slope forward, 20000 Hz",2.65148781832494,2.80305559120211,rad/s per %
+"speed slope reverse, 20000 Hz",2.72899646816101,2.57347710922494,rad/s per %
+"speed at u=-100%, 20000 Hz",-187.541701404385,-189.868882736882,rad/s
+"speed at u=-60%, 20000 Hz",-77.8909509516853,-86.610607805647,rad/s
+"speed at u=+60%, 20000 Hz",103.115228093399,91.5837178919373,rad/s
+"speed at u=+100%, 20000 Hz",213.672908306812,211.463450639793,rad/s
+"Exp 3 tMoveStart",7.33333333333341,7.00000000000012,ms from command
+"Exp 3 tau63Rise",23.3333333333333,24.0000000000002,ms from command
+"Exp 3 tZeroRev",18.3333333333335,17.6666666666669,ms from command
+"Exp 3 t90Rev",29.3333333333337,32,ms from command
+"Exp 3 tStopBrake",29.3333333333337,32.6666666666669,ms from command
+"Exp 3 peakIStart",2.99468883470487,2.45959449985361,A
+"Exp 3 peakIRev",4.38243745048359,4.00446249974083,A
+"Exp 3 peakIBrake",1.14859742701571,0.69201369975007,A

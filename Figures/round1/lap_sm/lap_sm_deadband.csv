@@ -1,0 +1,13 @@
+mode,ramp,cycle,stopDuty,startDuty
+SM,Ramp up at 20 kHz: -35 to +35 %,1,-27.986,20.678
+SM,Ramp up at 20 kHz: -35 to +35 %,2,-30.954,19.166
+SM,Ramp up at 20 kHz: -35 to +35 %,3,-30.744,20.272
+LAP,Ramp up at 20 kHz: -35 to +35 %,1,-24.64,NaN
+LAP,Ramp up at 20 kHz: -35 to +35 %,2,-32.452,NaN
+LAP,Ramp up at 20 kHz: -35 to +35 %,3,-28.588,NaN
+SM,Ramp down at 20 kHz: +35 to -35 %,1,25.648,-18.144
+SM,Ramp down at 20 kHz: +35 to -35 %,2,24.15,-20.174
+SM,Ramp down at 20 kHz: +35 to -35 %,3,23.142,-19.754
+LAP,Ramp down at 20 kHz: +35 to -35 %,1,31.556,-17.15
+LAP,Ramp down at 20 kHz: +35 to -35 %,2,32.228,-18.48
+LAP,Ramp down at 20 kHz: +35 to -35 %,3,29.75,-18.984

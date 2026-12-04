@@ -1,0 +1,82 @@
+function [T, info] = stall_runs(stallDir, armM)
+%STALL_RUNS  Stall force and current of every stall recording.
+%
+%   [T, info] = stall_runs(stallDir, armM) reads every .mat file in stallDir
+%   (default ../Data/2026-11-18_Stall). The file name carries the test point:
+%
+%       <duty %>_<PWM Hz>_<load cell grams>[<t1>-<t2>]_<run>.mat
+%
+%   where grams is the load cell reading taken over t1..t2 seconds. Each file
+%   holds one timeseries, "Filtered Current (A)", 5 s at 1 kHz, recorded with
+%   the motor held still by the torque arm against the load cell.
+%
+%   T has one row per file:
+%       file, duty, freqHz, run, grams, t1, t2, saved,
+%       forceN    load cell force, grams * g / 1000 (N)
+%       torque    stall torque, forceN * armM (N m)
+%       rawI      mean current over t1..t2 as the model converted it (A)
+%       rawISD    standard deviation of the current over t1..t2 (A)
+%       current   rawI minus the zero reading (A)
+%       firstI    mean current over 0.3..0.8 s, after the filter has settled (A)
+%       lastI     mean current over the last 0.5 s (A)
+%       trace     the whole recording, [time current] as the model converted it
+%
+%   Current: the file only holds amps as the model converted them when it
+%   was recorded. Each file is mapped back to ADC counts with the conversion
+%   the model had at its save time and converted again with the ammeter
+%   calibration (current_calibration). The filter is linear with unity DC
+%   gain, so this is exact once it has settled (after about 0.2 s).
+%
+%   info.zeroA is the zero reading: the mean of the 0 % duty recordings. In
+%   this session the sensor read 0.27 A with no current, more than the 0.05 A
+%   of the no-load session, so the stall currents are zeroed with their own
+%   0 % recordings rather than with the no-load idle reading.
+%
+%   armM is the torque arm, shaft centre to load cell contact, in metres
+%   (default 0.1075 = 115 mm - 15/2 mm).
+
+here = fileparts(mfilename('fullpath'));
+if nargin < 1 || isempty(stallDir), stallDir = data_session_dir('Stall', '2026-11-18'); end
+if nargin < 2 || isempty(armM), armM = 0.115 - 0.015 / 2; end
+g = 9.80665;
+
+files = dir(fullfile(stallDir, '*.mat'));
+assert(~isempty(files), 'No .mat files in %s', stallDir);
+pat = '^(\d+)_(\d+)_(\d+)\[([\d.]+)-([\d.]+)\]_(\d+)\.mat$';
+
+cal = current_calibration();
+rows = cell(0, 13);
+info.skipped = {};
+for k = 1:numel(files)
+    tok = regexp(files(k).name, pat, 'tokens', 'once');
+    if isempty(tok)
+        info.skipped{end+1} = files(k).name; %#ok<AGROW>
+        continue
+    end
+    v = str2double(tok);
+    s = load(fullfile(stallDir, files(k).name), 'data');
+    t = s.data.Time;
+    x = double(squeeze(s.data.Data));
+    % the file holds amps as the model converted them then; redo with the ammeter calibration
+    x = cal.reconvert(x, datetime(files(k).datenum, 'ConvertFrom', 'datenum'));
+    win = t >= v(4) & t <= v(5);
+    rows(end+1, :) = {string(files(k).name), v(1), v(2), v(6), v(3), v(4), v(5), ...
+        datetime(files(k).datenum, 'ConvertFrom', 'datenum'), ...
+        mean(x(win)), std(x(win)), mean(x(t >= 0.3 & t <= 0.8)), mean(x(t >= t(end) - 0.5)), ...
+        [t x]}; %#ok<AGROW>
+end
+
+T = cell2table(rows(:, 1:12), 'VariableNames', {'file', 'duty', 'freqHz', 'run', 'grams', 't1', 't2', ...
+    'saved', 'rawI', 'rawISD', 'firstI', 'lastI'});
+T.trace = rows(:, 13);
+info.zeroA = mean(T.rawI(T.duty == 0));
+info.zeroFiles = T.file(T.duty == 0);
+info.armM = armM;
+info.g = g;
+T.forceN  = T.grams * g / 1000;
+T.torque  = T.forceN * armM;
+T.current = T.rawI   - info.zeroA;
+T.firstI  = T.firstI - info.zeroA;
+T.lastI   = T.lastI  - info.zeroA;
+T = sortrows(T, {'freqHz', 'duty', 'run'});
+end

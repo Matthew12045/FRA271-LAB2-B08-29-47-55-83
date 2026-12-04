@@ -1,0 +1,38 @@
+function cal = current_calibration()
+%CURRENT_CALIBRATION  Current sensor conversion, ADC counts to amps.
+%
+%   cal = current_calibration() returns the conversion used for every
+%   analysis, I = (ADC - cal.adc0) / cal.perA, and the conversions the
+%   Simulink model has used over time, so currents a recording only holds
+%   in amps can be converted back to counts and then with the new line.
+%
+%   cal.adc0, cal.perA   ammeter calibration, average of two sets
+%                        (Scripts/adc_calibration.m, 19 Nov 2026):
+%                        ADC = 66.3185 * I + 2137.5638
+%   cal.toA(adc)         counts to amps with that line
+%   cal.history          table: from (datetime), adc0, perA, source - the
+%                        conversion the model had from that time on
+%   cal.reconvert(I, t)  current logged in amps by the model at time t
+%                        (datetime of the recording) -> amps with the new line
+%
+%   The 0 A level drifted between 2134.7 and 2138.6 counts during the
+%   calibration, so analyses still subtract a zero measured in the same
+%   session; the slope is what this calibration fixes.
+
+cal.adc0 = 2137.5638;
+cal.perA = 66.3185;
+cal.toA  = @(adc) (double(adc) - cal.adc0) / cal.perA;
+
+from   = [datetime(2000, 1, 1); datetime(2026, 11, 19, 21, 30, 0); datetime(2026, 11, 19, 21, 47, 0)];
+adc0   = [2127.8883; 2136.8409; cal.adc0];
+perA   = [(2480.4821 - 2127.8883) / 5; 66.1781; cal.perA];
+source = ["two-point: 0 A and assumed 5 A stall"; "ammeter, set 1 only"; "ammeter, average of sets 1 and 2"];
+cal.history = table(from, adc0, perA, source);
+cal.reconvert = @(I, t) reconvert(cal, I, t);
+end
+
+function I = reconvert(cal, I, t)
+k = find(cal.history.from <= t, 1, 'last');
+adc = cal.history.adc0(k) + cal.history.perA(k) * I;   % back to counts with the conversion of that time
+I = cal.toA(adc);
+end

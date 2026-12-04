@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rig monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --plate: #c9cdd0;        /* instrument faceplate */
+    --plate-hi: #dfe2e4;
+    --plate-lo: #a9afb3;
+    --ink: #1f262b;
+    --ink-soft: #4d575e;
+    --well: #0d1418;         /* screen wells */
+    --well-line: #22303a;
+    --trace: #2a78d6;        /* the blue of the report figures */
+    --mark: #eb6834;         /* the orange of the report figures */
+    --ok: #1baf7a;
+    --display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--plate); color: var(--ink);
+    font: 400 15px/1.45 var(--body);
+    display: grid; grid-template-rows: auto 1fr auto; min-height: 100%;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--trace); outline-offset: 2px; }
+
+  /* ---- top strip ---- */
+  .strip {
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    padding: 14px 22px; border-bottom: 1px solid var(--plate-lo);
+    background: linear-gradient(var(--plate-hi), var(--plate));
+  }
+  .name { font: 800 30px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; margin: 0; }
+  .name small { display: block; font: 500 12px/1.2 var(--body); letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; margin-top: 5px; }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 9px; font: 500 13px var(--body); color: var(--ink-soft); }
+  .lamp { width: 11px; height: 11px; border-radius: 50%; background: #7d858a; box-shadow: inset 0 1px 2px rgba(0,0,0,.4); }
+  .lamp[data-on="true"] { background: var(--ok); box-shadow: 0 0 0 3px rgba(27,175,122,.22); }
+  .key {
+    border: 1px solid #8f969b; border-bottom-width: 3px; border-radius: 7px; background: var(--plate-hi);
+    padding: 8px 18px; font: 600 14px var(--body); cursor: pointer;
+  }
+  .key:active { border-bottom-width: 1px; transform: translateY(2px); }
+  .key.primary { background: var(--trace); border-color: #1c5cab; color: #fff; }
+  .key[aria-pressed="true"] { background: var(--mark); border-color: #b94b1f; color: #fff; }
+
+  /* ---- bench ---- */
+  .bench { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; padding: 18px 22px; min-height: 0; }
+  .well {
+    position: relative; background: var(--well); border-radius: 8px; overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.7), 0 1px 0 var(--plate-hi);
+  }
+  .tag { font: 600 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 7px 2px; }
+  .view { display: flex; flex-direction: column; min-height: 0; }
+  .view .well { flex: 1; min-height: 300px; display: grid; place-items: center; }
+  video { width: 100%; height: 100%; object-fit: contain; background: var(--well); display: block; }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: #9fb0bb; font: 400 15px/1.5 var(--body); }
+  .empty[hidden] { display: none; }
+  .corner { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 6px 12px; font-size: 13px; opacity: .85; }
+  .corner:hover, .corner:focus-visible { opacity: 1; }
+  #camWell:fullscreen { border-radius: 0; width: 100vw; height: 100vh; }
+  #camWell:-webkit-full-screen { border-radius: 0; width: 100vw; height: 100vh; }
+  html:fullscreen body { height: 100vh; }
+  .empty b { display: block; color: #e8eef2; font: 600 22px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+
+  .sound { display: grid; grid-template-rows: auto minmax(190px, 1fr) minmax(150px, .8fr); gap: 14px; min-height: 0; }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .readout { background: var(--plate-hi); border: 1px solid var(--plate-lo); border-radius: 8px; padding: 10px 14px 12px; }
+  .readout .tag { margin-bottom: 4px; }
+  .big { font: 500 30px/1.1 var(--mono); letter-spacing: -.02em; white-space: nowrap; }
+  .big span { font-size: 16px; color: var(--ink-soft); margin-left: 4px; }
+  .sub { font: 400 12.5px/1.3 var(--body); color: var(--ink-soft); margin-top: 3px; min-height: 1.3em; }
+  .meter { height: 14px; border-radius: 4px; background: var(--well); position: relative; overflow: hidden; margin-top: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,.7); }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--trace) 0 70%, var(--mark) 92%); }
+  .meter u { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; left: 0; }
+  .plot { display: flex; flex-direction: column; min-height: 0; }
+  .plot .well { flex: 1; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---- controls ---- */
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 16px 22px; padding: 14px 22px 18px;
+    border-top: 1px solid var(--plate-lo); background: linear-gradient(var(--plate), var(--plate-lo));
+  }
+  .field { display: grid; gap: 5px; min-width: 190px; }
+  .field label, .field .tag { margin: 0; }
+  select { background: var(--plate-hi); border: 1px solid #8f969b; border-radius: 6px; padding: 7px 9px; max-width: 280px; }
+  input[type=range] { accent-color: var(--mark); width: 150px; }
+  .listen { display: flex; align-items: center; gap: 12px; }
+  .hint { font: 400 12.5px/1.35 var(--body); color: var(--ink-soft); max-width: 330px; }
+  .msg { flex-basis: 100%; font: 500 14px/1.4 var(--body); color: #8a2c0a; min-height: 0; }
+  .msg:empty { display: none; }
+
+  @media (max-width: 900px) {
+    .bench { grid-template-columns: 1fr; }
+    .view .well { min-height: 220px; aspect-ratio: 16 / 9; }
+    .sound { grid-template-rows: auto 220px 170px; }
+    .status { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="strip">
+  <h1 class="name">Rig monitor<small>DC motor bench · live camera and sound</small></h1>
+  <div class="status" aria-live="polite"><span class="lamp" id="lamp" data-on="false"></span><span id="statusText">Off</span></div>
+  <button class="key" id="fullBtn">Full screen</button>
+  <button class="key primary" id="startBtn">Start camera and microphone</button>
+  <button class="key" id="stopBtn" hidden>Stop</button>
+</header>
+
+<main class="bench">
+  <section class="view">
+    <p class="tag">Camera</p>
+    <div class="well" id="camWell">
+      <video id="video" autoplay playsinline muted></video>
+      <button class="key corner" id="camFullBtn">Camera full screen</button>
+      <div class="empty" id="empty"><div><b>Camera is off</b>Press “Start camera and microphone”, then allow both when the browser asks.</div></div>
+    </div>
+  </section>
+
+  <section class="sound">
+    <div class="readouts">
+      <div class="readout">
+        <p class="tag">Sound level</p>
+        <div class="big" id="level">–<span>dB</span></div>
+        <div class="meter" aria-hidden="true"><i id="bar"></i><u id="hold"></u></div>
+      </div>
+      <div class="readout">
+        <p class="tag">Loudest tone</p>
+        <div class="big" id="peak">–<span>Hz</span></div>
+        <div class="sub" id="peakNote"></div>
+      </div>
+    </div>
+    <div class="plot">
+      <p class="tag">Spectrum of the sound · marks: PWM frequencies used in the lab</p>
+      <div class="well"><canvas id="spec"></canvas></div>
+    </div>
+    <div class="plot">
+      <p class="tag">Last 30 seconds · frequency upward, newest at the right</p>
+      <div class="well"><canvas id="gram"></canvas></div>
+    </div>
+  </section>
+</main>
+
+<footer class="controls">
+  <div class="field"><label class="tag" for="camSel">Camera</label><select id="camSel"><option value="">Default camera</option></select></div>
+  <div class="field"><label class="tag" for="micSel">Microphone</label><select id="micSel"><option value="">Default microphone</option></select></div>
+  <div class="field">
+    <span class="tag">Hear the microphone on this Mac</span>
+    <div class="listen">
+      <button class="key" id="listenBtn" aria-pressed="false">Listen: off</button>
+      <input type="range" id="vol" min="0" max="100" value="60" aria-label="Listening volume">
+    </div>
+  </div>
+  <p class="hint">Listening plays the microphone through this Mac's sound output. If the Mac's own speakers are audible in the room, turn them down first or the microphone picks up its own sound and howls.</p>
+  <p class="msg" id="msg" role="alert"></p>
+</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const video = $('video'), empty = $('empty'), msg = $('msg');
+  const camSel = $('camSel'), micSel = $('micSel');
+  const PWM = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];   // audible PWM frequencies of the experiments
+  const F_MIN = 20, DB_MIN = -115, DB_MAX = -15;
+
+  let stream = null, ctx = null, analyser = null, gain = null, raf = 0;
+  let freq = null, wave = null, listening = false, holdDb = DB_MIN, holdAt = 0, lastColumn = 0, debt = 0;
+
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const C = { trace: css('--trace'), mark: css('--mark'), line: css('--well-line'), well: css('--well') };
+
+  // ---------- start / stop ----------
+  async function open(wantVideo, wantAudio) {
+    const c = {};
+    if (wantVideo) c.video = camSel.value ? { deviceId: { exact: camSel.value } } : { width: { ideal: 1280 }, height: { ideal: 720 } };
+    if (wantAudio) c.audio = Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
+                                           micSel.value ? { deviceId: { exact: micSel.value } } : {});
+    return navigator.mediaDevices.getUserMedia(c);
+  }
+
+  async function start() {
+    stop(true);
+    msg.textContent = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg.textContent = 'This browser cannot open the camera here. Open the page in Chrome or Safari at http://localhost:8765.';
+      return;
+    }
+    let note = '';
+    try { stream = await open(true, true); }
+    catch (both) {
+      try { stream = await open(false, true); note = 'No camera opened (' + reason(both) + '). Sound only.'; }
+      catch (audioOnly) {
+        try { stream = await open(true, false); note = 'No microphone opened (' + reason(audioOnly) + '). Picture only.'; }
+        catch (none) { msg.textContent = 'Nothing opened: ' + reason(none) + ' Allow camera and microphone for this page in the browser, then press Start again.'; return; }
+      }
+    }
+    msg.textContent = note;
+    const hasVideo = stream.getVideoTracks().length > 0, hasAudio = stream.getAudioTracks().length > 0;
+    video.srcObject = stream; empty.hidden = hasVideo;
+    if (!hasVideo) empty.querySelector('div').innerHTML = '<b>No picture</b>The camera did not open. Check the camera choice below.';
+
+    if (hasAudio) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 16384; analyser.smoothingTimeConstant = 0.5;
+      analyser.minDecibels = DB_MIN; analyser.maxDecibels = DB_MAX;
+      gain = ctx.createGain(); setGain();
+      src.connect(analyser); src.connect(gain); gain.connect(ctx.destination);
+      freq = new Float32Array(analyser.frequencyBinCount); wave = new Float32Array(2048);
+      if (ctx.state === 'suspended') await ctx.resume();
+    }
+    await listDevices();
+    $('lamp').dataset.on = 'true';
+    $('statusText').textContent = hasVideo && hasAudio ? 'Live: camera and microphone' : hasAudio ? 'Live: microphone only' : 'Live: camera only';
+    $('startBtn').hidden = true; $('stopBtn').hidden = false;
+    lastColumn = 0; debt = 0;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  }
+
+  function stop(quiet) {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (ctx) ctx.close();
+    stream = ctx = analyser = gain = null; video.srcObject = null;
+    if (quiet === true) return;
+    empty.hidden = false; empty.querySelector('div').innerHTML = '<b>Camera is off</b>Press “Start camera and microphone” to watch again.';
+    $('lamp').dataset.on = 'false'; $('statusText').textContent = 'Off';
+    $('startBtn').hidden = false; $('stopBtn').hidden = true;
+    $('level').firstChild.nodeValue = '–'; $('peak').firstChild.nodeValue = '–'; $('peakNote').textContent = '';
+    $('bar').style.width = '0'; $('hold').style.left = '0';
+  }
+
+  function reason(e) {
+    if (e && e.name === 'NotAllowedError') return 'access was blocked.';
+    if (e && e.name === 'NotFoundError') return 'no such device was found.';
+    if (e && e.name === 'NotReadableError') return 'another app is using it.';
+    return (e && e.message ? e.message : 'unknown reason') + '.';
+  }
+
+  async function listDevices() {
+    const all = await navigator.mediaDevices.enumerateDevices();
+    fill(camSel, all.filter(d => d.kind === 'videoinput'), 'Default camera', stream && stream.getVideoTracks()[0]);
+    fill(micSel, all.filter(d => d.kind === 'audioinput'), 'Default microphone', stream && stream.getAudioTracks()[0]);
+  }
+  function fill(sel, list, first, track) {
+    const current = track && track.getSettings ? track.getSettings().deviceId : sel.value;
+    sel.innerHTML = '';
+    sel.add(new Option(first, ''));
+    list.forEach((d, i) => sel.add(new Option(d.label || (first.replace('Default ', '') + ' ' + (i + 1)), d.deviceId)));
+    if ([...sel.options].some(o => o.value === current)) sel.value = current;
+  }
+
+  function setGain() { if (gain) gain.gain.value = listening ? $('vol').value / 100 : 0; }
+
+  // ---------- drawing ----------
+  function fit(canvas) {
+    const r = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    const w = Math.max(50, Math.round(r.width * d)), h = Math.max(50, Math.round(r.height * d));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; return true; }
+    return false;
+  }
+  const hzLabel = f => f >= 1000 ? (f / 1000) + ' kHz' : f + ' Hz';
+  const sup = { 1: '¹', 2: '²', 3: '³', 4: '⁴' };
+
+  function dbAt(f, fNext, binHz) {              // strongest bin between two frequencies, or interpolated when they share a bin
+    const a = f / binHz, b = fNext / binHz;
+    if (b - a < 1) { const i = Math.floor(a), t = a - i; return freq[i] + ((freq[Math.min(i + 1, freq.length - 1)] - freq[i]) * t); }
+    let m = -Infinity; for (let i = Math.ceil(a); i <= Math.min(Math.floor(b), freq.length - 1); i++) if (freq[i] > m) m = freq[i];
+    return m;
+  }
+
+  function drawSpectrum(peakHz) {
+    const cv = $('spec'); fit(cv);
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, d = window.devicePixelRatio || 1;
+    const fMax = ctx.sampleRate / 2, binHz = fMax / freq.length;
+    const padL = 38 * d, padB = 22 * d, padT = 16 * d, pw = W - padL - 8 * d, ph = H - padT - padB;
+    const x = f => padL + pw * Math.log(f / F_MIN) / Math.log(fMax / F_MIN);
+    const y = db => padT + ph * (1 - (Math.max(DB_MIN, Math.min(DB_MAX, db)) - DB_MIN) / (DB_MAX - DB_MIN));
+    g.clearRect(0, 0, W, H);
+    g.font = `${11 * d}px "IBM Plex Mono", Menlo, monospace`; g.textBaseline = 'middle';
+    // grid: decades of frequency, 20 dB steps
+    g.lineWidth = 1;
+    for (let dec = 1; dec <= 4; dec++) for (let k = 1; k <= 9; k++) {
+      const f = k * Math.pow(10, dec); if (f < F_MIN || f > fMax) continue;
+      g.strokeStyle = k === 1 ? '#34485699' : '#22303a88';
+      g.beginPath(); g.moveTo(Math.round(x(f)) + .5, padT); g.lineTo(Math.round(x(f)) + .5, padT + ph); g.stroke();
+      if (k === 1) { g.fillStyle = '#9fb0bb'; g.textAlign = 'center'; g.fillText('10' + sup[dec], x(f), padT + ph + 11 * d); }
+    }
+    g.textAlign = 'right';
+    for (let db = -100; db <= -20; db += 20) {
+      g.strokeStyle = '#22303a88'; g.beginPath(); g.moveTo(padL, Math.round(y(db)) + .5); g.lineTo(padL + pw, Math.round(y(db)) + .5); g.stroke();
+      g.fillStyle = '#9fb0bb'; g.fillText(db, padL - 6 * d, y(db));
+    }
+    g.fillStyle = '#6f828e'; g.textAlign = 'left'; g.fillText('dB', 4 * d, padT - 6 * d); g.textAlign = 'right'; g.fillText('Hz', W - 6 * d, padT + ph + 11 * d);
+    // PWM frequencies used in the experiments: short orange ticks along the top
+    g.fillStyle = C.mark; PWM.forEach(f => { if (f <= fMax) g.fillRect(Math.round(x(f)) - d, padT - 9 * d, 2 * d, 8 * d); });
+    // trace
+    g.beginPath();
+    for (let px = 0; px <= pw; px += d) {
+      const f0 = F_MIN * Math.pow(fMax / F_MIN, px / pw), f1 = F_MIN * Math.pow(fMax / F_MIN, (px + d) / pw);
+      const yy = y(dbAt(f0, f1, binHz)); px === 0 ? g.moveTo(padL + px, yy) : g.lineTo(padL + px, yy);
+    }
+    g.strokeStyle = C.trace; g.lineWidth = 1.6 * d; g.lineJoin = 'round'; g.stroke();
+    g.lineTo(padL + pw, padT + ph); g.lineTo(padL, padT + ph); g.closePath(); g.fillStyle = '#2a78d622'; g.fill();
+    // loudest tone
+    if (peakHz) { g.strokeStyle = C.mark; g.lineWidth = d; g.setLineDash([4 * d, 4 * d]); g.beginPath(); g.moveTo(x(peakHz), padT); g.lineTo(x(peakHz), padT + ph); g.stroke(); g.setLineDash([]); }
+  }
+
+  const stops = [[DB_MIN, [13, 20, 24]], [-88, [20, 52, 96]], [-62, [42, 120, 214]], [-44, [235, 104, 52]], [DB_MAX, [255, 236, 204]]];
+  function colour(db) {
+    db = Math.max(DB_MIN, Math.min(DB_MAX, db));
+    for (let i = 1; i < stops.length; i++) if (db <= stops[i][0]) {
+      const [a, ca] = stops[i - 1], [b, cb] = stops[i], t = (db - a) / (b - a);
+      return [0, 1, 2].map(k => Math.round(ca[k] + (cb[k] - ca[k]) * t));
+    }
+    return stops[stops.length - 1][1];
+  }
+  function drawGram(now) {
+    const cv = $('gram'), g = cv.getContext('2d');
+    if (fit(cv)) { g.fillStyle = C.well; g.fillRect(0, 0, cv.width, cv.height); }
+    const W = cv.width, H = cv.height;
+    if (!lastColumn) lastColumn = now;
+    debt += (now - lastColumn) / 1000 * (W / 30); lastColumn = now;       // the width is 30 s, whatever the frame rate
+    const step = Math.min(W, Math.floor(debt)); if (step < 1) return; debt -= step;
+    g.drawImage(cv, -step, 0);
+    const fMax = ctx.sampleRate / 2, binHz = fMax / freq.length, col = g.createImageData(step, H);
+    for (let row = 0; row < H; row++) {
+      const f0 = F_MIN * Math.pow(fMax / F_MIN, (H - row - 1) / H), f1 = F_MIN * Math.pow(fMax / F_MIN, (H - row) / H);
+      const c = colour(dbAt(f0, f1, binHz));
+      for (let s = 0; s < step; s++) { const i = 4 * (row * step + s); col.data[i] = c[0]; col.data[i + 1] = c[1]; col.data[i + 2] = c[2]; col.data[i + 3] = 255; }
+    }
+    g.putImageData(col, W - step, 0);
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!analyser) return;
+    analyser.getFloatFrequencyData(freq); analyser.getFloatTimeDomainData(wave);
+    // level
+    let sum = 0; for (let i = 0; i < wave.length; i++) sum += wave[i] * wave[i];
+    const db = 10 * Math.log10(sum / wave.length + 1e-12), pos = v => Math.max(0, Math.min(100, (v + 80) / 80 * 100));
+    if (db > holdDb || now - holdAt > 1500) { holdDb = db; holdAt = now; }
+    $('level').firstChild.nodeValue = db.toFixed(0);
+    $('bar').style.width = pos(db) + '%'; $('hold').style.left = `calc(${pos(holdDb)}% - 2px)`;
+    // loudest tone above 40 Hz, refined between bins
+    const binHz = ctx.sampleRate / 2 / freq.length; let k = Math.ceil(40 / binHz), best = k;
+    for (; k < freq.length - 1; k++) if (freq[k] > freq[best]) best = k;
+    let peakHz = 0;
+    if (freq[best] > -75) {
+      const a = freq[best - 1], b = freq[best], c = freq[best + 1], shift = (a - c) / (2 * (a - 2 * b + c) || 1);
+      peakHz = (best + Math.max(-0.5, Math.min(0.5, shift))) * binHz;
+      $('peak').firstChild.nodeValue = peakHz >= 1000 ? (peakHz / 1000).toFixed(3) : peakHz.toFixed(0);
+      $('peak').lastChild.textContent = peakHz >= 1000 ? 'kHz' : 'Hz';
+      const near = PWM.find(f => Math.abs(peakHz - f) / f < 0.03);
+      $('peakNote').textContent = (near ? 'At the ' + hzLabel(near) + ' PWM frequency · ' : '') + freq[best].toFixed(0) + ' dB';
+    } else { $('peak').firstChild.nodeValue = '–'; $('peak').lastChild.textContent = 'Hz'; $('peakNote').textContent = 'No clear tone'; }
+    drawSpectrum(peakHz); drawGram(now);
+  }
+
+  // ---------- full screen: the whole page, or the camera picture alone ----------
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  function toggleFull(el) {
+    if (fsElement()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const go = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!go) { msg.textContent = 'This browser cannot go full screen from a page. Use the browser\'s own full screen (View menu).'; return; }
+    const done = go.call(el);
+    if (done && done.catch) done.catch(() => { msg.textContent = 'The browser refused full screen. Use the browser\'s own full screen (View menu).'; });
+  }
+  function labelFull() {
+    const el = fsElement();
+    $('fullBtn').textContent = el === document.documentElement ? 'Exit full screen' : 'Full screen';
+    $('camFullBtn').textContent = el === $('camWell') ? 'Exit full screen' : 'Camera full screen';
+  }
+  $('fullBtn').addEventListener('click', () => toggleFull(document.documentElement));
+  $('camFullBtn').addEventListener('click', () => toggleFull($('camWell')));
+  $('camWell').addEventListener('dblclick', () => toggleFull($('camWell')));
+  document.addEventListener('fullscreenchange', labelFull);
+  document.addEventListener('webkitfullscreenchange', labelFull);
+
+  // ---------- wiring ----------
+  $('startBtn').addEventListener('click', start);
+  $('stopBtn').addEventListener('click', () => stop());
+  camSel.addEventListener('change', () => { if (stream) start(); });
+  micSel.addEventListener('change', () => { if (stream) start(); });
+  $('vol').addEventListener('input', setGain);
+  $('listenBtn').addEventListener('click', e => {
+    listening = !listening; e.currentTarget.setAttribute('aria-pressed', listening); e.currentTarget.textContent = 'Listen: ' + (listening ? 'on' : 'off'); setGain();
+  });
+  if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => { if (stream) listDevices(); });
+})();
+</script>
+</body>
+</html>

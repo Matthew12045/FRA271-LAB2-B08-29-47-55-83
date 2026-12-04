@@ -1,0 +1,23 @@
+Metric,Unit,SM,LAP,Notes
+"Exp1: 20 kHz u=+50% steady speed",rad/s,"67.32 +/- 3.82","68.89 +/- 1.73",Droop SM-LAP = -1.57 rad/s
+"Exp1: 200 Hz u=0% deconvolved I_rms & P_rip",A (W),"Noise floor (0.007 A)","2.44 A (13.7 W)",Meas I_sd: 1.185 vs 0.0071 A
+"Exp1: 200 Hz u=+50% deconvolved I_rms",A,"1.31 +/- 0.01","1.72 +/- 0.02",LAP/SM = 1.31x
+"Exp1: 50 Hz u=+50% deconvolved I_rms",A,"2.50 +/- 0.01","3.67 +/- 0.05",LAP/SM = 1.47x
+"Exp1: 10 Hz u=0% I_rms & AC copper loss",A (W),"0.007 A (0 W)","3.91 A (35.1 W)",Peak I = 7.84 A
+"Exp1: 5 Hz u=0% I_rms & AC copper loss",A (W),"0.007 A (0 W)","2.95 A (20.0 W)",Peak I = 8.06 A
+"Exp1: 2130 Hz u=0% aliased FFT peak (130Hz)",mA,"0.98 (SNR 4.3x)","22.32 (SNR 71.6x)",Deconv I_rms = 0.325 A
+"Exp1: 5070 Hz u=0% aliased FFT peak (70Hz)",mA,"1.18 (SNR 5.3x)","4.13 (SNR 14.7x)",Deconv I_rms = 0.142 A
+"Exp2: 20 kHz breakaway deadband (rev, fwd)",%,"[-40, +40]","[-40, +28]",Stiction + dead-time loss
+"Exp2: 2 kHz breakaway deadband (rev, fwd)",%,"[-28, +16]","[-40, +24]",Reduced dead-time effect
+"Exp2: 200 Hz breakaway deadband (rev, fwd)",%,"[-16, +16]","[-16, +12]",AC torque dither helps LAP
+"Exp2: 20 kHz turning slope (|u|>=40%)",rad/s/%,"2.690 (R2=0.9992)","2.688 (R2=0.9970)",Near-identical gain
+"Exp2: 200 Hz I_sd shape (0% vs peak)",A,"M-shape: 0.0072 @0%, 0.578 @+40%","Dome: 1.113 @0%, 1.126 @-6%",Exact textbook signature
+"Exp3: +60%->-60% zero-crossing time (cmd)",ms,"17.4 +/- 0.9","16.8 +/- 2.2",Echo-ref: 9.1 vs 8.5 ms
+"Exp3: +60%->-60% 95% first-reach time (cmd)",ms,"32.8 +/- 0.2","34.6 +/- 1.6",Post-overshoot settle: 228 vs 157 ms
+"Exp3: +60%->-60% peak plugging current",A,"-4.38 +/- 0.34","-4.00 +/- 0.28",Full bus + back-EMF reversal
+"Exp3: -60%->0% active brake stop time (cmd)",ms,"36.7 +/- 12.5","33.3 +/- 1.2",MDD20A SM actively brakes
+"Exp3: -60%->0% peak braking current",A,"+1.15 +/- 0.12","+0.69 +/- 0.17",Confirms SM low-side short
+"Exp3: +35%->-35% ramp deadzone duration",s,"3.13 +/- 0.05","3.54 +/- 0.08",Ramp2 up max w: SM +52.4 vs LAP +1.5
+"Exp4: LAP u=+50% reversal cessation",Hz,"Never reverses (w_min > 0)","40 Hz (reps: 40,47,40)",Motor reverses every cycle below
+"Exp4: Peak AC current heating (max I_sd)",A @ Hz,"2.58 A @ 29 Hz (u=+50%)","4.70 A @ 23 Hz (u=0%); 4.00 A @ 27 Hz (u=+50%)",Severe low-f thermal hazard
+"Exp4: LAP u=0% w_sd < 10 / < 2 rad/s",Hz,"0 rad/s (all freqs)","<10: 105 Hz | <2: >120 Hz",At 120 Hz: 7.97 rad/s

@@ -1,0 +1,24 @@
+criterion,requirement,figures
+1,"Explain how a DC motor works",F01
+2,"Explain the DC motor equations behind the characteristic curve",F01 F04
+3,"Explain how the torque constant (N m/A) is measured and calculated",F02
+4,"Build the motor characteristic graph from the motor on the board",F04
+5,"Conclude what makes the motor most efficient at 12 V",F05
+6,"Explain the relation of speed and torque at several (PWM) voltages",F06
+7,"Explain how the stall torque is measured and calculated",F03
+8,"Explain PWM and duty cycle",F07
+9,"Show PWM frequency, duty cycle and motor speed",F08
+10,"Show PWM frequency, duty cycle and current",F09
+11,"Show PWM frequency, duty cycle and motor efficiency",F10
+12,"Show the signal conditioning steps for reading the current",F11
+13,"Explain how the H-bridge works",F12
+14,"Explain and compare sign-magnitude and locked anti-phase",F12 F13 F14
+15,"Analyse advantages and drawbacks of sign-magnitude and locked anti-phase from the experiment",F13 F14 F15
+16,"FFT of the speed signal at several PWM frequencies",F16 F16b F16c F16d F16e
+17,"Design and build a low-pass filter for the speed",F17 F18
+18,"Show the effect of filtering and analyse the Bode plot",F16c F17 F18
+19,"Show repetition and sound reasoning of the experiment",F19 F20
+20,"Objectives, hypotheses, variables, references (text)",-
+21,"Results, conclusion and discussion (text)",-
+22,"Suggestions and references (text)",-
+23,"Explain the program or control used in each mode",F22

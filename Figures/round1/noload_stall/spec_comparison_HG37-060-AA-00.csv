@@ -1,0 +1,8 @@
+item,measured,datasheet,ratio
+"No-load speed (rpm)",2038.24017640572,87,23.4280480046634
+"Speed at 196 mN m, rated torque (rpm)",210.505466694426,70,3.00722095277752
+"Current at 196 mN m, rated torque (A)",4.10374901781483,0.28,14.6562464921958
+"Starting / stall current (A)",4.45960739271652,1.2,3.71633949393044
+"Stall torque (mN m)",218.573884083333,NaN,NaN
+"Armature resistance, 12 V / starting current (ohm)",2.29923827046111,10,0.229923827046111
+"Back-EMF constant at the measured shaft (V s/rad)",0.0452114083473632,1.31714435662258,0.0343253251779434

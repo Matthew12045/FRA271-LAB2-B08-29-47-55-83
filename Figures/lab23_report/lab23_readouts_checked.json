@@ -1,0 +1,1303 @@
+{
+ "method": "Each screenshot's readouts transcribed by two independent readers looking at the image; where they disagreed a third reader decided. Values exactly as displayed.",
+ "agreed_by_two_readers": 50,
+ "n": 54,
+ "readouts": {
+  "-3600_12.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "73.25ms",
+   "x2": "72.46ms",
+   "dx": "790.0µs",
+   "duty": [
+    "26.71%",
+    "28.97%",
+    "1.19%"
+   ],
+   "period": [
+    "14.30µs",
+    "14.28µs",
+    "167.1µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 3.5M. CH3 scale reads 27V (unusual value, read as shown). 1/ΔX reads 1.266kHz. Channel offset labels 59.6V / 10.0V / -49.2V.",
+   "agreed": true
+  },
+  "-3600_12_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "73.69ms",
+   "x2": "72.10ms",
+   "dx": "1.590ms",
+   "duty": [
+    "29.24%",
+    "0.92%",
+    "28.77%"
+   ],
+   "period": [
+    "14.29µs",
+    "224.3µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 1.75M. CH3 scale reads 27V (read as shown). 1/ΔX reads 628.9Hz.",
+   "agreed": true
+  },
+  "-3600_12_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "74.27ms",
+   "x2": "73.45ms",
+   "dx": "820.0µs",
+   "duty": [
+    "0.50%",
+    "0.55%",
+    "29.14%"
+   ],
+   "period": [
+    "251.9µs",
+    "267.2µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 1.75M. CH3 scale reads 27V (read as shown). 1/ΔX reads 1.220kHz. Mouse pointer visible over the plot area, not covering any readout.",
+   "agreed": true
+  },
+  "-3600_13.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "74.06ms",
+   "x2": "73.24ms",
+   "dx": "820.0µs",
+   "duty": [
+    "26.71%",
+    "28.97%",
+    "1.19%"
+   ],
+   "period": [
+    "14.30µs",
+    "14.28µs",
+    "167.1µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 3.5M. The X2 cursor marker partly covers the CH2 (cyan) +Duty value, around the '9'. It still reads as 28.97%, the same as in -3600_12.png, but with somewhat lower confidence. CH3 scale reads 27V (read as shown). 1/ΔX reads 1.220kHz.",
+   "agreed": true
+  },
+  "-3600_13_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "72.89ms",
+   "x2": "72.10ms",
+   "dx": "790.0µs",
+   "duty": [
+    "29.24%",
+    "0.92%",
+    "28.77%"
+   ],
+   "period": [
+    "14.29µs",
+    "224.3µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 1.75M. CH3 scale reads 27V (read as shown). 1/ΔX reads 1.266kHz.",
+   "agreed": true
+  },
+  "-3600_13_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "74.27ms",
+   "x2": "72.63ms",
+   "dx": "1.640ms",
+   "duty": [
+    "0.50%",
+    "0.55%",
+    "29.14%"
+   ],
+   "period": [
+    "251.9µs",
+    "267.2µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Memory depth 1.75M. CH3 scale reads 27V (read as shown). 1/ΔX reads 609.8Hz. The X2 cursor marker sits next to the CH2 (cyan) +Duty value but does not hide it. The bottom-left navigation buttons show up/down arrows here, not the left/right arrows seen in the other files. Mouse pointer visible on the CH3 trace.",
+   "agreed": true
+  },
+  "-3600_23.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "74.06ms",
+   "x2": "72.46ms",
+   "dx": "1.600ms",
+   "duty": [
+    "26.71%",
+    "28.97%",
+    "1.19%"
+   ],
+   "period": [
+    "14.30µs",
+    "14.28µs",
+    "167.1µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Read from upscaled crops of the readout areas; all fields legible. X1 cursor line runs through the magenta CH3 duty '1.19%' and the X2 marker sits just before the cyan CH2 duty, but both stay readable. 1/ΔX shows 625.0Hz. Memory depth 3.5M.",
+   "agreed": true
+  },
+  "-3600_23_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "73.71ms",
+   "x2": "72.89ms",
+   "dx": "820.0µs",
+   "duty": [
+    "29.24%",
+    "0.92%",
+    "28.77%"
+   ],
+   "period": [
+    "14.29µs",
+    "224.3µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X1 marker partly covers the cyan CH2 '+Duty:0.92%' (the colon and leading 0). It is still readable as 0.92%, but that is the least certain value. 1/ΔX shows 1.220kHz. Memory depth 1.75M.",
+   "agreed": true
+  },
+  "-3600_23_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "73.45ms",
+   "x2": "72.63ms",
+   "dx": "820.0µs",
+   "duty": [
+    "0.50%",
+    "0.55%",
+    "29.14%"
+   ],
+   "period": [
+    "251.9µs",
+    "267.2µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "An X cursor line passes over the end of the yellow CH1 'Period:251.9µs' (the 'µs'), and a marker sits near the '+' of the cyan CH2 duty. The digits are readable. 1/ΔX shows 1.220kHz. Memory depth 1.75M.",
+   "agreed": true
+  },
+  "1800_12.png": {
+   "timebase": "1ms",
+   "centre_time": "75.54ms",
+   "x1": "73.18ms",
+   "x2": "71.58ms",
+   "dx": "1.600ms",
+   "duty": [
+    "15.70%",
+    "11.76%",
+    "0.68%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "181.7µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH2 is the selected channel here: the CH2 button is highlighted, the cursor box border is cyan and the right panel layout differs slightly. A cursor line crosses the cyan CH2 '+Duty:11.76%' between the 7 and 6, but it is readable. 1/ΔX shows 625.0Hz.",
+   "agreed": true
+  },
+  "1800_12_2.png": {
+   "timebase": "1ms",
+   "centre_time": "74.39ms",
+   "x1": "72.36ms",
+   "x2": "70.74ms",
+   "dx": "1.620ms",
+   "duty": [
+    "15.98%",
+    "0.28%",
+    "0.41%"
+   ],
+   "period": [
+    "14.28µs",
+    "538.9µs",
+    "267.3µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "A cursor line crosses the yellow CH1 'Period:14.28µs' near the 'µ', and a marker overlaps the '+' of the cyan CH2 duty. The values are readable. The centre time shows 74.39ms, unlike the 74.4ms in the other images. 1/ΔX shows 617.3Hz.",
+   "agreed": true
+  },
+  "1800_12_3.png": {
+   "timebase": "1ms",
+   "centre_time": "74.4ms",
+   "x1": "71.72ms",
+   "x2": "70.20ms",
+   "dx": "1.520ms",
+   "duty": [
+    "16.12%",
+    "11.76%",
+    "0.31%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "353.0µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Cursor lines cross the cyan CH2 duty '11.76%' (between the 1s) and the yellow CH1 'Period:14.29µs' (between 1 and 4). Both stay readable. 1/ΔX shows 657.9Hz.",
+   "agreed": true
+  },
+  "1800_13.png": {
+   "timebase": "1ms",
+   "centre_time": "75.54ms",
+   "x1": "74.74ms",
+   "x2": "71.58ms",
+   "dx": "3.160ms",
+   "duty": [
+    "15.70%",
+    "11.76%",
+    "0.68%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "181.7µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 V/div label reads \"27V\" (confirmed on an enlarged crop; unusual value but shown as such). 1/ΔX shows 316.5Hz.",
+   "agreed": true
+  },
+  "1800_13_2.png": {
+   "timebase": "1ms",
+   "centre_time": "74.39ms",
+   "x1": "73.84ms",
+   "x2": "70.74ms",
+   "dx": "3.100ms",
+   "duty": [
+    "15.98%",
+    "0.28%",
+    "0.41%"
+   ],
+   "period": [
+    "14.28µs",
+    "538.9µs",
+    "267.3µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 V/div label reads \"27V\". The X2 cursor marker partly overlaps the '+' of the CH2 +Duty label, but the value 0.28% is clear. 1/ΔX shows 322.6Hz.",
+   "agreed": true
+  },
+  "1800_13_3.png": {
+   "timebase": "1ms",
+   "centre_time": "74.4ms",
+   "x1": "73.28ms",
+   "x2": "70.22ms",
+   "dx": "3.060ms",
+   "duty": [
+    "16.12%",
+    "11.76%",
+    "0.31%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "353.0µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Centre time is shown as \"74.4ms\" (only one decimal place). CH3 V/div label reads \"27V\". 1/ΔX shows 326.8Hz.",
+   "agreed": true
+  },
+  "1800_23.png": {
+   "timebase": "1ms",
+   "centre_time": "75.54ms",
+   "x1": "74.74ms",
+   "x2": "73.14ms",
+   "dx": "1.600ms",
+   "duty": [
+    "15.70%",
+    "11.76%",
+    "0.68%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "181.7µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker partly covers the '7' in the CH2 +Duty value (\"11.?6%\"). It reads as 11.76%, which matches 1800_13.png. CH3 V/div label reads \"27V\". 1/ΔX shows 625.0Hz.",
+   "agreed": true
+  },
+  "1800_23_2.png": {
+   "timebase": "1ms",
+   "centre_time": "74.39ms",
+   "x1": "73.86ms",
+   "x2": "72.32ms",
+   "dx": "1.540ms",
+   "duty": [
+    "15.98%",
+    "0.28%",
+    "0.41%"
+   ],
+   "period": [
+    "14.28µs",
+    "538.9µs",
+    "267.3µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "X1 reads 73.86ms here, while 1800_13_2.png shows 73.84ms. The enlarged crop clearly shows 73.86ms. CH3 V/div label reads \"27V\". 1/ΔX shows 649.4Hz.",
+   "agreed": true
+  },
+  "1800_23_3.png": {
+   "timebase": "1ms",
+   "centre_time": "74.4ms",
+   "x1": "73.28ms",
+   "x2": "71.72ms",
+   "dx": "1.560ms",
+   "duty": [
+    "16.12%",
+    "11.76%",
+    "0.31%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.28µs",
+    "353.0µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the second digit of the CH2 +Duty value (\"1?.76%\"). It reads as 11.76%, which matches 1800_13_3.png. Centre time is shown as \"74.4ms\". CH3 V/div label reads \"27V\". 1/ΔX shows 641.0Hz.",
+   "agreed": true
+  },
+  "3600_12.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.18ms",
+   "x2": "73.39ms",
+   "dx": "790.0µs",
+   "duty": [
+    "0.66%",
+    "0.22%",
+    "31.07%"
+   ],
+   "period": [
+    "251.9µs",
+    "927.6µs",
+    "14.29µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "All fields read with confidence. 1/ΔX shown as 1.266kHz. CH1 offset marker on left reads 60.8 V (59.6 in the other five shots). CH3 V/div label really reads 27V.",
+   "agreed": true
+  },
+  "3600_12_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "74.70ms",
+   "x2": "73.90ms",
+   "dx": "800.0µs",
+   "duty": [
+    "0.51%",
+    "30.63%",
+    "27.09%"
+   ],
+   "period": [
+    "237.5µs",
+    "14.28µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the '+' of the CH3 '+Duty' label, but the value 27.09% is legible. 1/ΔX shown as 1.250kHz. CH3 V/div reads 27V.",
+   "agreed": true
+  },
+  "3600_12_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "74.45ms",
+   "x2": "73.63ms",
+   "dx": "820.0µs",
+   "duty": [
+    "0.54%",
+    "26.40%",
+    "29.82%"
+   ],
+   "period": [
+    "251.9µs",
+    "14.24µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Centre time is shown with one decimal only (74.4ms). Memory depth reads 3.5M (1.75M in 3600_12 and 3600_12_2). 1/ΔX shown as 1.220kHz. CH3 V/div reads 27V.",
+   "agreed": true
+  },
+  "3600_13.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.99ms",
+   "x2": "73.40ms",
+   "dx": "1.590ms",
+   "duty": [
+    "0.66%",
+    "0.22%",
+    "31.07%"
+   ],
+   "period": [
+    "251.9µs",
+    "927.6µs",
+    "14.29µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The measurement bar matches 3600_12.png exactly; this looks like the same capture with the cursors moved. 1/ΔX shown as 628.9Hz. CH3 V/div reads 27V.",
+   "agreed": true
+  },
+  "3600_13_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "75.46ms",
+   "x2": "73.90ms",
+   "dx": "1.560ms",
+   "duty": [
+    "0.51%",
+    "30.63%",
+    "27.09%"
+   ],
+   "period": [
+    "237.5µs",
+    "14.28µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The measurement bar matches 3600_12_2.png exactly. The X2 marker covers the '+' of the CH3 '+Duty' label, but the value is legible. 1/ΔX shown as 641.0Hz. CH3 V/div reads 27V.",
+   "agreed": true
+  },
+  "3600_13_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "75.24ms",
+   "x2": "73.63ms",
+   "dx": "1.610ms",
+   "duty": [
+    "0.54%",
+    "26.40%",
+    "29.82%"
+   ],
+   "period": [
+    "251.9µs",
+    "14.24µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The measurement bar matches 3600_12_3.png exactly. Centre time is shown with one decimal (74.4ms). Memory depth reads 3.5M. 1/ΔX shown as 621.1Hz. CH3 V/div reads 27V.",
+   "agreed": true
+  },
+  "3600_23.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.99ms",
+   "x2": "74.19ms",
+   "dx": "800.0µs",
+   "duty": [
+    "0.66%",
+    "0.22%",
+    "31.07%"
+   ],
+   "period": [
+    "251.9µs",
+    "927.6µs",
+    "14.29µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label is partly covered by the cursor marker at the bottom, so it reads '+Du' then 'ty', but the value 31.07% is legible. The 1/ΔX line reads 1.250kHz. The top bar shows 1.75M and 250MSa/s.",
+   "agreed": true
+  },
+  "3600_23_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "75.46ms",
+   "x2": "74.70ms",
+   "dx": "760.0µs",
+   "duty": [
+    "0.51%",
+    "30.63%",
+    "27.09%"
+   ],
+   "period": [
+    "237.5µs",
+    "14.28µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "Low confidence on the CH3 +Duty value. The cursor marker overlaps its last digit; it reads most like 27.09%, but the final '9' is not certain. The 1/ΔX line reads 1.316kHz.",
+   "agreed": true
+  },
+  "5400_12.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.62ms",
+   "x2": "74.06ms",
+   "dx": "560.0µs",
+   "duty": [
+    "41.01%",
+    "2.13%",
+    "44.89%"
+   ],
+   "period": [
+    "14.24µs",
+    "138.6µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The cursor marker partly covers the CH3 +Duty label, but the value 44.89% is legible. The 1/ΔX line reads 1.786kHz.",
+   "agreed": true
+  },
+  "5400_12_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "74.73ms",
+   "x2": "74.19ms",
+   "dx": "540.0µs",
+   "duty": [
+    "2.18%",
+    "1.66%",
+    "45.13%"
+   ],
+   "period": [
+    "137.6µs",
+    "138.5µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The cursor marker partly covers the CH3 +Duty label, but the value 45.13% is legible. The 1/ΔX line reads 1.852kHz.",
+   "agreed": true
+  },
+  "5400_12_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.34ms",
+   "x2": "73.80ms",
+   "dx": "544.0µs",
+   "duty": [
+    "22.68%",
+    "52.97%",
+    "2.53%"
+   ],
+   "period": [
+    "14.81µs",
+    "11.79µs",
+    "95.84µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The timebase is 200µs here, not 500µs. The cursor marker partly covers the CH2 +Duty label, but the value 52.97% is legible. The centre time is shown as 74.4ms. The 1/ΔX line reads 1.838kHz.",
+   "agreed": true
+  },
+  "3600_23_3.png": {
+   "timebase": "500µs",
+   "centre_time": "74.4ms",
+   "x1": "75.24ms",
+   "x2": "74.45ms",
+   "dx": "790.0µs",
+   "duty": [
+    "0.54%",
+    "26.40%",
+    "29.82%"
+   ],
+   "period": [
+    "251.9µs",
+    "14.24µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty: the yellow X1 cursor marker (diamond) covers the second digit. The visible part reads as '9', so the value is 29.82%, but that digit is partly hidden. As a cross-check only, the CH3 +Width of 4.270µs divided by the CH3 Period of 14.32µs also gives 29.82%. The cursor line runs through the CH2 Period between '1' and '4', but 14.24µs is still legible. Read from enlarged crops of the screenshot. Other readouts on screen: 1/ΔX 1.266kHz, CH1 +Width 1.370µs, CH2 +Width 3.760µs, CH3 +Width 4.270µs; the CH1 and CH2 probes show 10X, and the CH3 probe box shows F/10X under 27V.",
+   "agreed": false
+  },
+  "5400_13.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "75.14ms",
+   "x2": "74.06ms",
+   "dx": "1.080ms",
+   "duty": [
+    "41.01%",
+    "2.13%",
+    "44.89%"
+   ],
+   "period": [
+    "14.24µs",
+    "138.6µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label is partly covered by the cursor marker diamond; the value 44.89% is still readable. X1 is later than X2 (X1 75.14ms, X2 74.06ms), copied as shown. 1/ΔX shows 925.9Hz.",
+   "agreed": true
+  },
+  "5400_13_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "75.26ms",
+   "x2": "74.18ms",
+   "dx": "1.080ms",
+   "duty": [
+    "2.18%",
+    "1.66%",
+    "45.13%"
+   ],
+   "period": [
+    "137.6µs",
+    "138.5µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label is partly covered by the cursor marker diamond; the value 45.13% is readable. 1/ΔX shows 925.9Hz.",
+   "agreed": true
+  },
+  "5400_13_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.85ms",
+   "x2": "73.79ms",
+   "dx": "1.060ms",
+   "duty": [
+    "22.68%",
+    "52.97%",
+    "2.53%"
+   ],
+   "period": [
+    "14.81µs",
+    "11.79µs",
+    "95.84µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH2 +Duty label is partly covered by the cursor marker diamond; the value 52.97% is readable. 1/ΔX shows 943.4Hz.",
+   "agreed": true
+  },
+  "5400_23_2.png": {
+   "timebase": "500µs",
+   "centre_time": "74.39ms",
+   "x1": "75.26ms",
+   "x2": "74.75ms",
+   "dx": "510.0µs",
+   "duty": [
+    "2.18%",
+    "1.66%",
+    "45.13%"
+   ],
+   "period": [
+    "137.6µs",
+    "138.5µs",
+    "14.24µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty: the cursor marker partly covers the last digit; it reads as 45.13% but the final 3 is not fully certain. 1/ΔX shows 1.961kHz.",
+   "agreed": true
+  },
+  "5400_23_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.85ms",
+   "x2": "74.34ms",
+   "dx": "504.0µs",
+   "duty": [
+    "22.68%",
+    "52.97%",
+    "2.53%"
+   ],
+   "period": [
+    "14.81µs",
+    "11.79µs",
+    "95.84µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label ('y:') is partly covered by the cursor marker; the value 2.53% is readable. 1/ΔX shows 1.984kHz.",
+   "agreed": true
+  },
+  "5400_23.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "75.14ms",
+   "x2": "74.60ms",
+   "dx": "540.0µs",
+   "duty": [
+    "41.01%",
+    "2.13%",
+    "44.89%"
+   ],
+   "period": [
+    "14.24µs",
+    "138.6µs",
+    "14.32µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty last digit sits under the olive cursor X1 diamond marker; in an enlarged crop it reads as 9 (44.89%), magenta loop and tail visible, moderately confident. CH2 Period decimal point is crossed by the cursor line but readable as 138.6µs. Labels: +Width CH1 5.840µs, CH2 2.947µs, CH3 6.427µs; 1/ΔX 1.852kHz.",
+   "agreed": false
+  },
+  "7200_12.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.51ms",
+   "x2": "74.13ms",
+   "dx": "380.0µs",
+   "duty": [
+    "58.51%",
+    "2.76%",
+    "3.19%"
+   ],
+   "period": [
+    "14.29µs",
+    "110.0µs",
+    "81.44µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label is partly covered by the X2 cursor marker, but the value 3.19% reads clearly. Sample-rate header shows 1.75M 250MSa/s. 1/ΔX reads 2.632kHz. The bottom measurement bar matches 7200_13.png exactly.",
+   "agreed": true
+  },
+  "7200_12_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.02ms",
+   "x2": "73.65ms",
+   "dx": "364.0µs",
+   "duty": [
+    "57.98%",
+    "58.01%",
+    "3.97%"
+   ],
+   "period": [
+    "14.39µs",
+    "14.34µs",
+    "81.37µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the '+' of the CH2 +Duty label, but the value 58.01% reads clearly. Header shows 700k 250MSa/s. 1/ΔX reads 2.747kHz. The bottom measurement bar matches 7200_13_2.png exactly.",
+   "agreed": true
+  },
+  "7200_12_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.45ms",
+   "x2": "74.04ms",
+   "dx": "408.0µs",
+   "duty": [
+    "58.43%",
+    "1.98%",
+    "59.23%"
+   ],
+   "period": [
+    "14.28µs",
+    "124.3µs",
+    "14.25µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker sits between the CH2 and CH3 duty readouts. A faint grid or cursor line crosses CH3 '59.23%' and CH2 '124.3µs', but both read clearly. 1/ΔX reads 2.451kHz. The bottom measurement bar matches 7200_13_3.png exactly.",
+   "agreed": true
+  },
+  "7200_13.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.92ms",
+   "x2": "74.13ms",
+   "dx": "790.0µs",
+   "duty": [
+    "58.51%",
+    "2.76%",
+    "3.19%"
+   ],
+   "period": [
+    "14.29µs",
+    "110.0µs",
+    "81.44µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty label is partly covered by the X2 cursor marker, but the value 3.19% reads clearly. 1/ΔX reads 1.266kHz. The bottom measurement bar matches 7200_12.png exactly.",
+   "agreed": true
+  },
+  "7200_13_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.43ms",
+   "x2": "73.64ms",
+   "dx": "788.0µs",
+   "duty": [
+    "57.98%",
+    "58.01%",
+    "3.97%"
+   ],
+   "period": [
+    "14.39µs",
+    "14.34µs",
+    "81.37µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the start of the CH2 +Duty label. A cursor or grid line crosses CH3 '3.97%' and CH2 '14.34µs', but all values read clearly. 1/ΔX reads 1.269kHz. The bottom measurement bar matches 7200_12_2.png exactly.",
+   "agreed": true
+  },
+  "7200_13_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.86ms",
+   "x2": "74.04ms",
+   "dx": "820.0µs",
+   "duty": [
+    "58.43%",
+    "1.98%",
+    "59.23%"
+   ],
+   "period": [
+    "14.28µs",
+    "124.3µs",
+    "14.25µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker sits between the CH2 and CH3 duty readouts, and a cursor line crosses the 'o' in the CH3 Period label. All values read clearly. 1/ΔX reads 1.220kHz. The bottom measurement bar matches 7200_12_3.png exactly.",
+   "agreed": true
+  },
+  "7200_23_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.43ms",
+   "x2": "74.01ms",
+   "dx": "424.0µs",
+   "duty": [
+    "57.98%",
+    "58.01%",
+    "3.97%"
+   ],
+   "period": [
+    "14.39µs",
+    "14.34µs",
+    "81.37µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "X2 cursor marker sits just right of the CH2 +Duty text; digits still readable.",
+   "agreed": true
+  },
+  "9000_12.png": {
+   "timebase": "200µs",
+   "centre_time": "74.39ms",
+   "x1": "74.26ms",
+   "x2": "73.92ms",
+   "dx": "340.0µs",
+   "duty": [
+    "67.13%",
+    "1.81%",
+    "69.78%"
+   ],
+   "period": [
+    "14.22µs",
+    "95.65µs",
+    "14.22µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "X2 cursor marker touches the end of the CH2 +Duty text (1.81%); digits readable. Top bar shows 1.75M memory depth.",
+   "agreed": true
+  },
+  "9000_12_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "73.88ms",
+   "x2": "73.56ms",
+   "dx": "320.0µs",
+   "duty": [
+    "70.32%",
+    "69.14%",
+    "4.40%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.34µs",
+    "67.14µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "",
+   "agreed": true
+  },
+  "9000_12_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.57ms",
+   "x2": "74.25ms",
+   "dx": "316.0µs",
+   "duty": [
+    "13.27%",
+    "69.80%",
+    "67.74%"
+   ],
+   "period": [
+    "38.09µs",
+    "14.28µs",
+    "14.36µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker overlaps the '+D' of the CH3 +Duty label; the value 67.74% is readable. The CH1 values (13.27%, 38.09µs) do not look like the other channels, but they are transcribed as displayed.",
+   "agreed": true
+  },
+  "7200_23.png": {
+   "timebase": "500µs",
+   "centre_time": "74.37ms",
+   "x1": "74.92ms",
+   "x2": "74.50ms",
+   "dx": "420.0µs",
+   "duty": [
+    "58.51%",
+    "2.76%",
+    "3.19%"
+   ],
+   "period": [
+    "14.29µs",
+    "110.0µs",
+    "81.44µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty: the trigger-position marker covers the digit after the decimal point; at enlargement a magenta '1' shows through it, so it reads 3.19%. I'm fairly confident, but this digit is not fully certain. The X1 cursor's dashed line crosses the CH2 Period value; it still reads 110.0µs.",
+   "agreed": false
+  },
+  "7200_23_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.86ms",
+   "x2": "74.45ms",
+   "dx": "416.0µs",
+   "duty": [
+    "58.43%",
+    "1.98%",
+    "59.23%"
+   ],
+   "period": [
+    "14.28µs",
+    "124.3µs",
+    "14.25µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "CH3 +Duty: the trigger-position marker covers the decimal point. The digits 5, 9, 2 and 3 are visible and read as 59.23%. The X1 cursor line crosses the '4' in the CH2 Period 124.3µs and the 'i' in the CH3 'Period'; both are still readable.",
+   "agreed": false
+  },
+  "9000_13.png": {
+   "timebase": "200µs",
+   "centre_time": "74.39ms",
+   "x1": "74.64ms",
+   "x2": "73.92ms",
+   "dx": "712.0µs",
+   "duty": [
+    "67.13%",
+    "1.81%",
+    "69.78%"
+   ],
+   "period": [
+    "14.22µs",
+    "95.65µs",
+    "14.22µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "A vertical dashed cursor line runs through the CH2 '+Duty:1.81%' text near the '1%'. The value still reads 1.81%, but this is slightly less certain. 1/ΔX shown as 1.404kHz. Header memory depth is 1.75M.",
+   "agreed": true
+  },
+  "9000_13_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.24ms",
+   "x2": "73.56ms",
+   "dx": "688.0µs",
+   "duty": [
+    "70.32%",
+    "69.14%",
+    "4.40%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.34µs",
+    "67.14µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "1/ΔX shown as 1.453kHz. Header memory depth is 700k. The X2 cursor marker sits at the bottom bar just left of the CH2 duty text and does not cover any digits.",
+   "agreed": true
+  },
+  "9000_13_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.94ms",
+   "x2": "74.25ms",
+   "dx": "688.0µs",
+   "duty": [
+    "13.27%",
+    "69.80%",
+    "67.74%"
+   ],
+   "period": [
+    "38.09µs",
+    "14.28µs",
+    "14.36µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the start of the CH3 '+Duty' label ('+D'). The value 67.74% is still readable. 1/ΔX shown as 1.453kHz. Header memory depth is 700k.",
+   "agreed": true
+  },
+  "9000_23.png": {
+   "timebase": "200µs",
+   "centre_time": "74.39ms",
+   "x1": "74.64ms",
+   "x2": "74.26ms",
+   "dx": "372.0µs",
+   "duty": [
+    "67.13%",
+    "1.81%",
+    "69.78%"
+   ],
+   "period": [
+    "14.22µs",
+    "95.65µs",
+    "14.22µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker covers the start of the CH3 '+Duty' label. The value 69.78% is still readable. 1/ΔX shown as 2.688kHz. Header memory depth is 1.75M.",
+   "agreed": true
+  },
+  "9000_23_2.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.24ms",
+   "x2": "73.87ms",
+   "dx": "376.0µs",
+   "duty": [
+    "70.32%",
+    "69.14%",
+    "4.40%"
+   ],
+   "period": [
+    "14.29µs",
+    "14.34µs",
+    "67.14µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker partly covers the first digits of the CH2 duty ('69' of 69.14%). It reads as 69.14%, but the leading digits are partly hidden. 1/ΔX shown as 2.660kHz. Header memory depth is 700k.",
+   "agreed": true
+  },
+  "9000_23_3.png": {
+   "timebase": "200µs",
+   "centre_time": "74.4ms",
+   "x1": "74.94ms",
+   "x2": "74.57ms",
+   "dx": "368.0µs",
+   "duty": [
+    "13.27%",
+    "69.80%",
+    "67.74%"
+   ],
+   "period": [
+    "38.09µs",
+    "14.28µs",
+    "14.36µs"
+   ],
+   "ch_scale": [
+    "20V",
+    "20V",
+    "27V"
+   ],
+   "notes": "The X2 cursor marker sits right after the CH3 duty value '67.74%' and touches the '%' sign. The digits are readable. 1/ΔX shown as 2.717kHz. Header memory depth is 700k.",
+   "agreed": true
+  }
+ }
+}
