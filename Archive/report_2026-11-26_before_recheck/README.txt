@@ -6,6 +6,7 @@ Reports (as they were before the recheck changes):
   Lab2_3_BLDC_section_B08.pdf   Lab 2.3 pages 41-46 of the three-lab report
   Lab2_1_DC_Motor_Report_B16.docx / .pdf   Lab 2.1 standalone
   Lab2_Report_B08.docx / .pdf   two-lab report (2.1 + 2.2)
+scripts/  the report builders as they were ("report generation scripts/"); copy them back to restore.
 B08.pdf (the submission copy in the project root) was not changed.
 lab2_stepper_figures/  Lab 2.2 figures S1, S2, S4, S5, S6 as they were before the recheck
   (recovered from the backed-up three-lab docx; the recheck regenerated them in

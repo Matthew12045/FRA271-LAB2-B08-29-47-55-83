@@ -1,0 +1,887 @@
+#!/usr/bin/env python3
+"""Lab 2.2 (Stepper Motor) body and unified appendix subsections for the Group B08 report.
+
+Uses the exact WordprocessingML primitives, typography (TH Sarabun New, <w:cs/>, thaiDistribute,
+12 pt Cambria Math OMML, Unit captions below) and concise technical prose register of Lab 2.1.
+Every measured number is read dynamically from stepper_data/report_b08/lab22_results.json.
+"""
+import json
+import math
+import os
+
+from lab21_docx import (
+    Head,
+    PRINTABLE_W,
+    body,
+    caption_xml,
+    h_exp,
+    h_lab,
+    h_sec,
+    p,
+    plain,
+    rich,
+)
+
+# Official course manual, lectures, TA BOM links and manufacturer datasheets (zero personal repos).
+REF22 = {
+    "manual": "คู่มือปฏิบัติการรายวิชา FRA271 LAB 2: Actuators (2026)",
+    "lec6": "เอกสารประกอบการสอน FRA271 Lecture 6: Robotic Sensing (2026)",
+    "lec11": "เอกสารประกอบการสอน FRA271 Lecture 11: Actuator 01 (2026)",
+    "stepper_bom": "RS PRO. Hybrid Stepper Motor (Course BOM). https://tinyurl.com/yesjuxm9",
+    "drv_ds": "Texas Instruments. DRV8825 Datasheet. https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+    "drv_bom": "Pololu. DRV8825 Carrier (BOM & FAQ). https://tinyurl.com/nhfjz6cv | https://www.pololu.com/product/2982/faqs",
+    "nucleo_bom": "STMicroelectronics. NUCLEO-G474RE (BOM). https://tinyurl.com/yc2ybzkh",
+    "amt": "Same Sky. AMT10-V Encoder (Datasheet & BOM). https://www.sameskydevices.com/product/resource/amt10-v.pdf | https://tinyurl.com/3djwhypt",
+    "oriental": "Oriental Motor. Stepper Motor Basics. https://www.orientalmotor.com/stepper-motors/technology/stepper-motor-basics.html",
+    "ti_an": "Texas Instruments. Stepper Drive Considerations (SLVA488A). https://www.ti.com/lit/an/slva488a/slva488a.pdf",
+    "repo_course": "FRA271 Lab 2 Starter Repository. https://github.com/MINIFI2548/FRA271_LAB2_ACTUATOR_FRAB12",
+}
+
+# Continuous labels following Lab 2.1 (รูปที่ 16, ตารางที่ 3, สมการ (15), รูปที่ ก.3, ตารางที่ ก.2, รูปที่ ข.8, ตารางที่ ข.3).
+FIG22 = {
+    "arch": "รูปที่ 17",
+    "modes_ex": "รูปที่ 18",
+    "r3_fft": "รูปที่ 19",
+    "r45_freq": "รูปที่ 20",
+    "ts_curve": "รูปที่ 21",
+    "r6_pullin": "รูปที่ 22",
+    "r8_ts": "รูปที่ 23",
+    "r8_accel": "รูปที่ 24",
+    "sim_step": "รูปที่ ก.4",
+    "diag_step": "รูปที่ ข.9",
+}
+TAB22 = {
+    "drv_truth": "ตารางที่ 4",
+    "r3_modes": "ตารางที่ 5",
+    "r45_compact": "ตารางที่ 6",
+    "r7_pros": "ตารางที่ 7",
+    "r6_r8_summary": "ตารางที่ 8",
+    "pins_step": "ตารางที่ ก.3",
+    "exp_step": "ตารางที่ ก.4",
+    "code_step": "ตารางที่ ก.5",
+    "check_step": "ตารางที่ ข.4",
+    "r45_full48": "ตารางที่ ข.5",
+}
+EQ22 = {
+    "kinematics": 16,
+    "micro_i": 17,
+    "enc_res": 18,
+    "torque_rl": 19,
+    "ramp_accel": 20,
+    "lost_steps": 21,
+}
+
+
+def f(x, d=2):
+    """Number with d decimals and a true Unicode minus sign."""
+    s = f"{abs(x):.{d}f}"
+    return ("−" if x < 0 and float(s) != 0 else "") + s
+
+
+def fsign(x, d=2):
+    """Signed number with explicit + or − sign."""
+    s = f"{abs(x):.{d}f}"
+    if float(s) == 0:
+        return "0" if d == 0 else s
+    return ("+" if x > 0 else "−") + s
+
+
+def thousands(x, d=0):
+    s = f"{abs(x):,.{d}f}"
+    return ("−" if x < 0 and float(f"{abs(x):.{d}f}") != 0 else "") + s
+
+
+def load_lab22_results(lab2_root):
+    path = os.path.join(lab2_root, "stepper_data", "report_b08", "lab22_results.json")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _make_multipage_table(headers, rows, widths, aligns=None, sz=28, total=PRINTABLE_W):
+    """Multi-page Word table at 14 pt: header repeats via tblHeader, rows break cleanly across pages,
+    and only the last body row uses keepNext so the caption below stays attached."""
+    widths = list(widths)
+    s = sum(widths)
+    if s != total:
+        widths = [int(round(w * total / s)) for w in widths]
+        widths[-1] += total - sum(widths)
+    aligns = aligns or ["center"] * len(headers)
+    grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
+    tbl_pr = (
+        '<w:tblPr><w:tblStyle w:val="TableGrid"/>'
+        f'<w:tblW w:w="{sum(widths)}" w:type="dxa"/><w:jc w:val="center"/>'
+        '<w:tblCellMar><w:top w:w="18" w:type="dxa"/><w:left w:w="55" w:type="dxa"/>'
+        '<w:bottom w:w="18" w:type="dxa"/><w:right w:w="55" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+    )
+
+    def cell(text, w, al, bold=False, shade=None, keep_next=False):
+        shd = f'<w:shd w:val="clear" w:color="auto" w:fill="{shade}"/>' if shade else ""
+        ps = "".join(p(rich(ln, sz=sz, bold=bold), jc=al, keep_next=keep_next) for ln in str(text).split("\n"))
+        return f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shd}<w:vAlign w:val="center"/></w:tcPr>{ps}</w:tc>'
+
+    hdr = "".join(cell(h, w, "center", True, "E8EEF5", keep_next=True) for h, w in zip(headers, widths))
+    trs = [f"<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>{hdr}</w:tr>"]
+    n_rows = len(rows)
+    for idx, r in enumerate(rows):
+        kn = idx == n_rows - 1
+        trs.append(
+            "<w:tr><w:trPr><w:cantSplit/></w:trPr>"
+            + "".join(cell(v, w, a, keep_next=kn) for v, w, a in zip(r, widths, aligns))
+            + "</w:tr>"
+        )
+    return f"<w:tbl>{tbl_pr}<w:tblGrid>{grid}</w:tblGrid>{''.join(trs)}</w:tbl>"
+
+
+def _r3_by_mode(S, m_val):
+    return next(r for r in S["R3"]["modes"] if r["microstep_M"] == m_val)
+
+
+def _r45_cell(S, m_val, hz):
+    return next(c for c in S["R4_R5"]["cells"] if c["microstep_M"] == m_val and c["freq_hz"] == hz)
+
+
+def _r8_cond(S, short, accel):
+    return next(c for c in S["R8"]["conditions"] if c["short"] == short and c["accel_hz_s"] == accel)
+
+
+# =============================================================================================
+# MAIN BODY: LAB 2.2 STEPPER MOTOR (EXPERIMENTS 1 AND 2)
+# =============================================================================================
+def build_lab22_body(doc, S, lab2_root):
+    fig_dir = os.path.join(lab2_root, "stepper_data", "report_b08", "figures")
+
+    def fig(key, filename, title, width_in=5.1):
+        path = os.path.join(fig_dir, filename)
+        label = doc.figure(path, title, width_in=width_in)
+        assert label == FIG22[key], (key, label, FIG22[key])
+
+    def tab(key, title, headers, rows, widths, aligns=None, sz=28):
+        label = doc.table(title, headers, rows, widths, aligns, sz=sz)
+        assert label == TAB22[key], (key, label, TAB22[key])
+
+    def eq(key, expr):
+        got = doc.eq(expr)
+        assert got == EQ22[key], (key, got, EQ22[key])
+
+    def refs(items):
+        for t in items:
+            doc.add(plain(t, jc="left"))
+
+    # Verified quantities from lab22_results.json
+    r0 = S["R0"]
+    pa1_p = r0["pa1_dc_path_proof"]
+    r3 = S["R3"]
+    r3_modes = r3["modes"]
+    r3_full = _r3_by_mode(S, 1)
+    r3_16 = _r3_by_mode(S, 16)
+    r3_32 = _r3_by_mode(S, 32)
+    fft1 = r3["fft_full_400hz"]["trial1"]
+    fftm = r3["fft_full_400hz"]["mean_5trials"]
+    trans = r3["t1_transients"]
+
+    r45_comp = S["R4_R5"]["compact_summary"]
+    r45_cells = S["R4_R5"]["cells"]
+    max_sync_err = max(abs(c["sync_error_pct"]) for c in r45_cells)
+    full_400 = _r45_cell(S, 1, 400)
+    full_1600 = _r45_cell(S, 1, 1600)
+    half_200 = _r45_cell(S, 2, 200)
+    qtr_600 = _r45_cell(S, 4, 600)
+
+    r6_full = S["R6"]["by_mode"]["Full"]
+    r6_half = S["R6"]["by_mode"]["Half"]
+    r6_full_800 = next(x for x in r6_full["per_freq_step_summary"] if x["freq_hz"] == 800)
+    r6_half_200 = next(x for x in r6_half["per_freq_step_summary"] if x["freq_hz"] == 200)
+
+    r8 = S["R8"]
+    r8_ft = r8["full_step_regime_totals"]
+    r8_ht = r8["half_step_regime_totals"]
+    psc_diag = r8["half_step_psc_diagnostic"]
+    psc_sd_min = min(d["PSC1to0_2585_2660Hz_SD_RPM"] for d in psc_diag)
+    psc_sd_max = max(d["PSC1to0_2585_2660Hz_SD_RPM"] for d in psc_diag)
+    psc_err_min = min(d["PSC1to0_Max_Abs_Err_Mean_RPM"] for d in psc_diag)
+    psc_err_max = max(d["PSC1to0_Max_Abs_Err_Peak_RPM"] for d in psc_diag)
+    calm_sd_min = min(d["SameShaftRPM_5200Hz_780RPM_SD_RPM"] for d in psc_diag)
+    calm_sd_max = max(d["SameShaftRPM_5200Hz_780RPM_SD_RPM"] for d in psc_diag)
+    f4000 = _r8_cond(S, "Full", 4000)
+    f2000 = _r8_cond(S, "Full", 2000)
+    f1000 = _r8_cond(S, "Full", 1000)
+    f500 = _r8_cond(S, "Full", 500)
+    h4000 = _r8_cond(S, "Half", 4000)
+    h2000 = _r8_cond(S, "Half", 2000)
+    h1000 = _r8_cond(S, "Half", 1000)
+    h500 = _r8_cond(S, "Half", 500)
+    half_cens_peaks = [t["peak_lost_steps"] for t in r8["trials"] if t["short"] == "Half" and t["reached_ceiling"]]
+    half_stall_peaks = [t["peak_lost_steps"] for t in r8["trials"] if t["short"] == "Half" and t["stalled"]]
+    red_min = min(m["ripple_reduction_pct"] for m in r3_modes)
+    red_max = max(m["ripple_reduction_pct"] for m in r3_modes)
+    shift_max = max(abs(m["lpf_mean_shift_rpm"]) for m in r3_modes)
+    max_trial_sd = max(c["sync_trial_sd_rpm"] for c in r45_cells)
+    err_cap = math.ceil(max_sync_err * 100) / 100  # upper bound for "below x %" phrasing
+    r3_max_err = max(abs(m["signed_raw_error_pct"]) for m in r3_modes)
+    r3_trial_sd_max = max(m["signed_raw_trial_sd_rpm"] for m in r3_modes)
+    tors_hz = [t["Peak_Torsional_Hz"] for t in r3["fft_full_400hz"]["trials"]]
+    fft_ratio = fftm["fstep_400hz_amp_rpm"] / fftm["fstep_div4_100hz_amp_rpm"]
+    neg_pcts = [r["Neg_Samples_Pct"] for r in S["appendix_b_abs_vs_signed_sanity"] if r["Neg_Samples_Pct"] > 0]
+
+    # R4/R5 ripple at 600 Hz: coarse modes (M <= 4) vs fine microstep (M >= 8)
+    rip600_coarse = [r["Ripple_SD_600Hz_RPM"] for r in r45_comp if r["Microstep_M"] <= 4]
+    rip600_fine = [r["Ripple_SD_600Hz_RPM"] for r in r45_comp if r["Microstep_M"] >= 8]
+    rip600_full = r45_comp[0]["Ripple_SD_600Hz_RPM"]
+    rip600_half = next(r["Ripple_SD_600Hz_RPM"] for r in r45_comp if r["Microstep_M"] == 2)
+    rip600_qtr = next(r["Ripple_SD_600Hz_RPM"] for r in r45_comp if r["Microstep_M"] == 4)
+    rip600_gain = [rip600_full / x for x in rip600_fine]
+    strong200 = [r["Mode"].split(" ")[0] for r in r45_comp if r["Ripple_SD_200Hz_RPM"] > 30]
+    # Ripple at the same shaft speed (60 RPM): Full@200, Half@400, 1/4@800, 1/8@1600 Hz
+    eq60 = [_r45_cell(S, m_val, hz)["sync_ripple_sd_rpm"] for m_val, hz in ((1, 200), (2, 400), (4, 800), (8, 1600))]
+    # Position amplitude of the 400 Hz velocity ripple vs one encoder count
+    fft_deg = 6 * fftm["fstep_400hz_amp_rpm"] / (2 * math.pi * 400)
+    count_deg = 360 / 8192
+
+    # R8: how far a ramp lifts the stall frequency above step-input pull-in
+    ramp_ratio_lo = min(r8_ft["physical_ceiling_range_hz"][0] / r6_full["pullin_mean_hz"],
+                        r8_ht["physical_ceiling_range_hz"][0] / r6_half["pullin_mean_hz"])
+    ramp_ratio_hi = max(r8_ft["physical_ceiling_range_hz"][1] / r6_full["pullin_mean_hz"],
+                        8000 / r6_half["pullin_mean_hz"])
+    alpha_full = [2 * math.pi * a / (1 * 200) for a in (500, 1000, 2000, 4000)]
+    ceil_rpm_lo = min(r8_ft["physical_ceiling_range_rpm"][0], r8_ht["physical_ceiling_range_rpm"][0])
+    ceil_rpm_hi = max(r8_ft["physical_ceiling_range_rpm"][1], r8_ht["physical_ceiling_range_rpm"][1])
+
+    doc.add(h_lab("LAB 2.2: Stepper Motor", page_break=True))
+
+    # ==========================================================================================
+    # EXPERIMENT 1: Drive Modes & Frequency-to-Speed Relationship (R1-R5, R7, R9-R14)
+    # ==========================================================================================
+    doc.add(h_exp("การทดลองที่ 1 โหมดการขับเคลื่อนของ Stepper Motor และความสัมพันธ์ระหว่างความถี่สัญญาณขับกับความเร็วรอบ"))
+
+    doc.add(h_sec("จุดประสงค์"))
+    doc.numbered([
+        "เพื่อศึกษาหลักการทำงานและประเภทของ Stepper Motor (VR, PM และ Hybrid) การพันขดลวดแบบ Unipolar และ Bipolar และหลักการขับในแต่ละโหมด (Wave, Full, Half และ Microstep)",
+        "เพื่อทดสอบการขับมอเตอร์จริงด้วยไดรเวอร์ DRV8825 ครบทั้ง 6 โหมด (Full ถึง 1/32 Step) พร้อมวิเคราะห์สเปกตรัมของสัญญาณความเร็วด้วย FFT และผลของ Low-Pass Filter ที่ 10 Hz",
+        "เพื่ออธิบายว่าเหตุใดความเร็วรอบจึงขึ้นกับความถี่พัลส์ f_{step} และตัวหาร Microstep M พร้อมเปรียบเทียบข้อดีและข้อเสียของแต่ละโหมด",
+    ])
+
+    doc.add(h_sec("สมมติฐาน"))
+    doc.add(body(
+        "(1) ขณะที่มอเตอร์หมุนแบบ Synchronous (โรเตอร์หมุนตามสนามแม่เหล็กได้ทุกพัลส์โดยไม่เกิด Loss Step) ความเร็วรอบจะแปรผันตรงกับความถี่พัลส์ f_{step} และแปรผกผันกับตัวหาร Microstep M "
+        "ตาม n = 60 f_{step}/(M N_{full}) เมื่อ N_{full} = 200 Step/รอบ (1.8°/Step) ความเร็วที่วัดได้จึงควรคลาดเคลื่อนจากทฤษฎีไม่เกินร้อยละ 1 "
+        "(2) เมื่อใช้ Microstep ละเอียดขึ้นจาก Full Step ไปจนถึง 1/32 Step แต่ละ Step จะเล็กลง มอเตอร์จึงควรหมุนเรียบขึ้น Ripple ของความเร็วลดลง และเกิด Loss Step จาก Mid-band Resonance น้อยลง "
+        "(3) Butterworth Low-Pass Filter ที่ 10 Hz ควรลด Ripple ซึ่งมีความถี่สูงกว่า 10 Hz มาก (เช่น ที่ f_{step} = 400 Hz) ได้มากกว่าร้อยละ 90 โดยไม่เปลี่ยนค่าเฉลี่ยของความเร็ว"
+    ))
+
+    doc.add(h_sec("ตัวแปร"))
+    doc.variables([
+        ("ตัวแปรต้น:", ["โหมดการขับ 6 โหมดที่ตั้งผ่านขา M0–M2 ของ DRV8825 (M = 1, 2, 4, 8, 16, 32) และความถี่พัลส์ f_{step} ทั้งแบบคงที่ 400 Hz และแบบขั้นบันได 200 – 1,600 Hz (ขั้นละ 200 Hz)"]),
+        ("ตัวแปรตาม:", ["Signed Speed เฉลี่ย (RPM), ความคลาดเคลื่อนเทียบทฤษฎี (%), Ripple ของความเร็ว (SD) ก่อนและหลังกรอง 10 Hz และสเปกตรัม FFT ของความเร็ว (0 – 500 Hz)"]),
+        ("ตัวแปรควบคุม:", ["Hybrid Stepper Motor 1.8° ไดรเวอร์ DRV8825 (ตั้ง Current Limit คงที่ตลอดการทดลอง) แหล่งจ่าย 24 V ไม่มีโหลดที่เพลา วัดความเร็วด้วย Encoder AMT103-V (8,192 Count/รอบ) ที่คาบการสุ่มตัวอย่าง T_{s} = 1 ms และทำซ้ำ 5 ครั้งต่อเงื่อนไข"]),
+    ])
+
+    doc.add(h_sec("เอกสารและงานวิจัยที่เกี่ยวข้อง"))
+    doc.add(body(
+        "Stepper Motor เป็นมอเตอร์แบบ Synchronous ไร้แปรงถ่านที่หมุนทีละ Step ด้วยมุมคงที่ตามลำดับการจ่ายกระแสให้ขดลวดสเตเตอร์ โครงสร้างโรเตอร์แบ่งได้ 3 ประเภทหลัก "
+        f"({FIG22['arch']}(a)) คือ (1) Variable Reluctance (VR) ใช้โรเตอร์เหล็กอ่อนที่มีฟันและไม่มีแม่เหล็กถาวร จึงไม่มีแรงบิดยึดขณะตัดไฟ (Detent Torque = 0) และมี Step Angle ค่อนข้างหยาบ "
+        "(2) Permanent Magnet (PM) ใช้โรเตอร์แม่เหล็กถาวรที่มีขั้วตามแนวรัศมี จึงมี Detent Torque และแรงบิดสูงกว่าแบบ VR แต่ Step Angle ยังหยาบ (7.5° – 15°) "
+        "และ (3) Hybrid ซึ่งรวมข้อดีของทั้งสองแบบ โดยมีแม่เหล็กถาวรวางตามแนวแกนประกบด้วยแกนเหล็กฟันเฟือง 2 ชุด ชุดละ 50 ซี่ ที่วางเยื้องกันครึ่งระยะฟัน "
+        "ทำให้ได้ Step Angle ละเอียด 1.8° (N_{full} = 200 Step/รอบ) และแรงบิดสูง ซึ่งเป็นชนิดที่ใช้ในชุดทดลองนี้ (RS PRO Hybrid 2 เฟส) "
+        "ในด้านการพันขดลวด แบบ Unipolar (5 – 6 สาย) ใช้ขดลวดครั้งละครึ่งขดจึงขับได้ง่าย ส่วนแบบ Bipolar (4 สาย) ใช้ขดลวดเต็มขดโดยกลับทิศกระแสด้วย H-Bridge สองชุด จึงให้แรงบิดสูงกว่าราวร้อยละ 30 – 40 "
+        "สำหรับแรงบิดยึด Holding Torque คือแรงบิดสูงสุดที่มอเตอร์ต้านได้ขณะหยุดนิ่งและจ่ายกระแสพิกัด ส่วน Detent Torque คือแรงบิดยึดเล็กน้อยจากแม่เหล็กถาวรขณะไม่จ่ายไฟ "
+        f"ความเร็วรอบแปรผันตรงกับ f_{{step}} เพราะทุกครั้งที่ขา STEP (PC8, TIM20 CH3) ได้รับ Rising Edge ของพัลส์ ไดรเวอร์จะเลื่อนทิศของสนามแม่เหล็กสเตเตอร์ไปหนึ่ง Microstep θ_{{μ}} = θ_{{s}}/M "
+        f"และโรเตอร์จะถูกดึงให้หมุนตามไปยังตำแหน่งสมดุลใหม่ หากแรงบิดเพียงพอ โรเตอร์จะตามสนามได้ทุกพัลส์ (หมุนแบบ Synchronous) มุมที่หมุนได้ต่อวินาทีจึงเท่ากับ f_{{step}}·θ_{{μ}} "
+        f"ซึ่งให้ความเร็วรอบ n และความเร็วเชิงมุม ω ตามสมการที่ {EQ22['kinematics']}"
+    ))
+    eq("kinematics", r"\theta_{s} = \frac{360°}{N_{full}} \comma \theta_{\mu} = \frac{\theta_{s}}{M} \comma n = \frac{60 f_{step}}{M N_{full}} \comma \omega = \frac{2\pi f_{step}}{M N_{full}}")
+    fig("arch", "D4_Stepper_Architecture.png",
+        "(a) โครงสร้างโรเตอร์ของ Stepper Motor ทั้ง 3 ประเภท และ (b) แผนผังการเชื่อมต่อระหว่าง Simulink, NUCLEO-G474RE, DRV8825 และ AMT103-V", 5.5)
+    doc.add(body(
+        f"หลักการขับแบ่งได้ 4 แบบ ({FIG22['modes_ex']} และ{TAB22['drv_truth']}) คือ (1) Wave Drive (1-phase-on) จ่ายกระแสทีละเฟส ใช้กำลังไฟต่ำ แต่ได้แรงบิดเพียง 1/√2 (ประมาณร้อยละ 71) ของ Full Step "
+        "ซึ่ง DRV8825 ทำไม่ได้ เพราะเมื่อตั้ง M0–M2 = 000 ไดรเวอร์จะจ่ายกระแสพร้อมกัน 2 เฟส (Full Step) เสมอ โหมดนี้จึงกล่าวถึงในเชิงทฤษฎีเท่านั้น "
+        "(2) Full Step (2-phase-on) จ่ายกระแสพร้อมกันทั้ง 2 เฟส ในการขับแบบดั้งเดิมที่จ่ายกระแสพิกัดเต็มทุกเฟสจะได้แรงบิดสูงกว่าการจ่ายเฟสเดียว √2 เท่า "
+        "แต่ DRV8825 จ่ายกระแสเฟสละ 71% ในโหมดนี้ ขนาดเวกเตอร์กระแสจึงเท่ากับ 100% เท่ากับโหมด Microstep แต่ Step Angle 1.8° ซึ่งหยาบทำให้หมุนกระตุกและมี Ripple สูง "
+        "(3) Half Step สลับระหว่างการจ่าย 1 เฟสกับ 2 เฟส รวม 8 สถานะต่อรอบไฟฟ้า ทำให้ Step Angle เหลือ 0.9° "
+        f"และ (4) Microstepping (1/4 – 1/32 Step) ซึ่ง DRV8825 ควบคุมกระแสของทั้งสองเฟสให้เป็นรูปคลื่นไซน์และโคไซน์ตามสมการที่ {EQ22['micro_i']} "
+        "โดยวัดกระแสผ่านตัวต้านทาน Shunt แล้วตัด-ต่อแรงดันที่จ่ายให้ขดลวด (Current Chopping; Lecture 11) เพื่อให้กระแสเท่ากับค่าอ้างอิงในแต่ละ Microstep "
+        "เวกเตอร์ผลรวมของกระแสสองเฟสจึงมีขนาดคงที่ แต่หมุนทิศได้ละเอียดถึง 0.05625° ต่อ Step (โหมด 1/32) "
+        "ในด้านการวัด ความเร็วรอบวัดด้วย Encoder AMT103-V ความละเอียด 2,048 PPR ซึ่งเมื่อถอดรหัสแบบ Quadrature ×4 (Lecture 6) ด้วย TIM3 (PA6/PA7) จะได้ 8,192 Count ต่อรอบ "
+        "เนื่องจากความเร็วคำนวณจากจำนวน Count ที่เปลี่ยนไปในแต่ละคาบ T_{s} = 1 ms ค่าความเร็วที่วัดได้จึงเปลี่ยนได้ครั้งละหนึ่งขั้น (Quantization Step) "
+        f"เท่ากับ Δω = {f(r3['encoder_quantum_rad_s'], 4)} rad/s หรือ {f(r3['encoder_quantum_rpm_at_1khz'], 4)} RPM ต่อ 1 Count ตามสมการที่ {EQ22['enc_res']} "
+        "ซึ่งเป็นสาเหตุหนึ่งของ Ripple ในสัญญาณความเร็วดิบ"
+    ))
+    eq("micro_i", r"I_{A} = I_{max}\text{cos}\paren{\theta_{e}} \comma I_{B} = I_{max}\text{sin}\paren{\theta_{e}} \comma \sqrt{I_{A}^{2} + I_{B}^{2}} = I_{max}")
+    eq("enc_res", r"\Delta\omega = \frac{2\pi}{N_{CPR} T_{s}} \comma \Delta n = \frac{60}{N_{CPR} T_{s}}")
+    fig("modes_ex", "D5_Drive_Modes_Excitation.png",
+        "รูปคลื่นกระแสเฟส A, B และเวกเตอร์สนามสเตเตอร์ในโหมด (a) Wave Drive (ทฤษฎี) (b) Full Step (c) Half Step และ (d) Microstepping", 5.5)
+    tab("drv_truth", "Truth Table ของขา M0–M2 ของ DRV8825 (PB15–PB13) Step Angle และจำนวน Step ต่อรอบ (N_{full} = 200 Step/รอบ)",
+        ["โหมดการขับ", "M0, M1, M2", "M", "Step Angle (°)", "Step/รอบ", "สถานะบน DRV8825"],
+        [
+            ["Wave Drive (1-phase)", "–", "1", "1.8", "200", "ไม่รองรับ (ทฤษฎีเท่านั้น)"],
+            ["Full Step (2-phase)", "0, 0, 0", "1", "1.8", "200", "รองรับ (Mode 1)"],
+            ["Half Step", "1, 0, 0", "2", "0.9", "400", "รองรับ (Mode 2)"],
+            ["1/4 Step", "0, 1, 0", "4", "0.45", "800", "รองรับ (Mode 3)"],
+            ["1/8 Step", "1, 1, 0", "8", "0.225", "1,600", "รองรับ (Mode 4)"],
+            ["1/16 Step", "0, 0, 1", "16", "0.1125", "3,200", "รองรับ (Mode 5)"],
+            ["1/32 Step", "1, 0, 1", "32", "0.05625", "6,400", "รองรับ (Mode 6)"],
+        ],
+        [2100, 1250, 700, 1300, 1250, 3146],
+        ["left", "center", "center", "center", "center", "left"],
+    )
+
+    doc.add(h_sec("ขั้นตอนการดำเนินงาน"))
+    doc.add(body(
+        "รหัส R3, R4/R5, R6 และ R8 ในรายงานนี้คือหัวข้อที่ 3, 4 – 5, 6 และ 8 ของเกณฑ์การประเมิน Lab 2.2 ในคู่มือ ส่วน Exp Mode คือโหมดของบล็อก Experiment Scheduler "
+        f"ในโมเดล Simulink ({TAB22['exp_step']}) ทุกการทดลองต่อสายตามคู่มือ ตั้ง Current Limit ของ DRV8825 ไว้ก่อนเริ่ม และปิดไดรเวอร์ (EN = 1) ทุกครั้งที่ไม่ได้ขับเพื่อป้องกันความร้อน"
+    ))
+    doc.steps([
+        "วัดค่า Baseline (Exp Mode 1) ขณะปิดไดรเวอร์ (EN = 1) และมอเตอร์หยุดนิ่งนาน 5 s เพื่อหาค่าศูนย์ของ ADC ที่ขา PA1 และ PA0 และยืนยันว่าความเร็วที่วัดได้เป็นศูนย์ "
+        "พร้อมตรวจจากผังวงจรว่าเซนเซอร์กระแส WCS1700 (PA1) ต่ออยู่เฉพาะในวงจรของ DC Motor",
+        "ขับมอเตอร์ทีละโหมดครบ 6 โหมดที่ f_{step} = 400 Hz (R3, Exp Mode 2) โหมดละ 4 s แล้วปิดไดรเวอร์ (EN = 1) พัก 2 s ก่อนเปลี่ยนโหมด ทำซ้ำ 5 ครั้ง "
+        "จากนั้นนำความเร็ว ω ที่บันทึกทุก 1 ms มาคำนวณเป็น Signed Speed (ความเร็วที่คงเครื่องหมายบวก-ลบของทุกตัวอย่างไว้ ไม่แปลงเป็นค่าสัมบูรณ์ |ω|) "
+        "กรองด้วย Butterworth Low-Pass อันดับ 2 ที่ f_{c} = 10 Hz และวิเคราะห์สเปกตรัมด้วย FFT (Hann Window) ตลอดย่าน 0 – 500 Hz ซึ่งเป็นความถี่สูงสุดที่วิเคราะห์ได้ (Nyquist) ของการสุ่ม 1 kHz",
+        "เพิ่มความถี่ f_{step} แบบขั้นบันไดจาก 200 ถึง 1,600 Hz ขั้นละ 200 Hz (8 ระดับ ระดับละ 4 s โดยเปลี่ยนระดับแบบ Ramp ไม่ใช่กระโดดทันที) ในทุกโหมด โหมดละ 5 ครั้ง (R4/R5, Exp Mode 3 รวม 30 ไฟล์) "
+        "แล้วเฉลี่ยความเร็วเฉพาะช่วง Steady State 1.5 – 3.9 s ของแต่ละระดับ (ตัดช่วงเปลี่ยนความถี่ออก) โดยแยกครั้งที่มอเตอร์หมุนตามคำสั่ง (Synchronous) ออกจากครั้งที่เกิด Loss Step "
+        "เพื่อไม่ให้ครั้งที่มอเตอร์หยุดหมุนดึงค่าเฉลี่ยลง",
+    ])
+
+    doc.add(h_sec("ผลการทดลอง"))
+    fig("r3_fft", "Fig_S2_R3_Modes_RawVsLPF_FFT.png",
+        "ผลการขับจริงทั้ง 6 โหมดที่ f_{step} = 400 Hz (a) Signed Speed ก่อนกรอง (Raw) เทียบกับหลังกรองด้วย LPF 10 Hz และค่าทางทฤษฎี (การทดลองครั้งที่ 1) "
+        "(b) สเปกตรัม FFT 0 – 500 Hz ของ Full Step และ (c) Ripple SD ที่ลดลงด้วย LPF (n = 5)", 5.55)
+    doc.add(body(
+        f"ค่า Baseline ขณะปิดไดรเวอร์ (N = {thousands(r0['n_samples'])} ตัวอย่าง) ได้ PA1 = {f(r0['pa1_zero_counts'], 2)} ± {f(r0['pa1_sd_counts'], 2)} counts, "
+        f"PA0 = {f(r0['pa0_zero_counts'], 2)} ± {f(r0['pa0_sd_counts'], 2)} counts และ ω = 0.0000 rad/s จึงใช้เป็นค่าศูนย์ของการวัดได้ "
+        f"ที่ f_{{step}} = 400 Hz ({FIG22['r3_fft']}(a) และ{TAB22['r3_modes']}) มอเตอร์หมุนตรงตามทฤษฎีทั้ง 6 โหมด ความเร็วลดลงตามตัวหาร Microstep M "
+        f"จาก {f(r3_full['signed_raw_mean_rpm'], 3)} RPM (Full Step) เหลือ {f(r3_32['signed_raw_mean_rpm'], 3)} RPM (1/32 Step) คลาดเคลื่อนจากทฤษฎีไม่เกิน {f(r3_max_err, 3)}% "
+        f"และส่วนเบี่ยงเบนมาตรฐานระหว่างการทำซ้ำ 5 ครั้งไม่เกิน {f(r3_trial_sd_max, 3)} RPM ทุกโหมด "
+        f"Ripple ของความเร็วดิบ (SD ภายในแต่ละครั้ง) ลดลงจาก {f(r3_full['signed_raw_ripple_sd_rpm'], 2)} RPM ในโหมด Full เหลือ {f(r3_32['signed_raw_ripple_sd_rpm'], 2)} RPM ในโหมด 1/32 "
+        f"และเมื่อกรองด้วย LPF 10 Hz Ripple ลดลงอีก {f(red_min, 1)} – {f(red_max, 1)}% โดยค่าเฉลี่ยเปลี่ยนไปไม่เกิน {f(shift_max, 3)} RPM ({FIG22['r3_fft']}(c)) "
+        f"(ยอดชั่วขณะใน{FIG22['r3_fft']}(a) ขณะเริ่มขับเกิดจากโรเตอร์ถูกดึงเข้าหาขั้วแม่เหล็กเริ่มต้น)"
+    ))
+    doc.add(body(
+        f"สเปกตรัม FFT ของโหมด Full Step ({FIG22['r3_fft']}(b)) มียอดใหญ่ที่สุดที่ f_{{step}} = 400 Hz ขนาด {f(fftm['fstep_400hz_amp_rpm'], 2)} RPM (เฉลี่ย 5 ครั้ง) "
+        f"คิดเป็น {f(fftm['fstep_400hz_var_share_pct'], 1)}% ของความแปรปรวนของ Ripple ซึ่งเป็นการกระตุกตามจังหวะของ Step รองลงมาคือ f_{{step}}/4 = 100 Hz "
+        f"({f(fftm['fstep_div4_100hz_amp_rpm'], 2)} RPM) ซึ่งเป็นความถี่ของรอบไฟฟ้า เพราะใน Full Step กระแสครบหนึ่งรอบไฟฟ้าทุก 4 Step "
+        f"และยอดที่ ≈ {f(fft1['Peak_Torsional_Hz'], 0)} Hz ในครั้งที่ 1 (เฉลี่ย 5 ครั้ง {f(fftm['torsional_freq_hz'], 0)} Hz, {f(fftm['torsional_amp_rpm'], 2)} RPM) ซึ่งเป็น Torsional Resonance f_{{n}} หรือความถี่ธรรมชาติที่โรเตอร์แกว่งรอบตำแหน่งสมดุลคล้ายมวลติดสปริง"
+    ))
+    r3_rows = [
+        [
+            m["mode"],
+            f(m["theory_rpm"], 2 if m["microstep_M"] >= 16 else 1),
+            f"{f(m['signed_raw_mean_rpm'], 3)} ± {f(m['signed_raw_trial_sd_rpm'], 3)}",
+            fsign(m["signed_raw_error_pct"], 3),
+            f(m["signed_raw_ripple_sd_rpm"], 2),
+            f"{f(m['signed_lpf_mean_rpm'], 3)} ({f(m['signed_lpf_ripple_sd_rpm'], 2)})",
+            f"−{f(m['ripple_reduction_pct'], 1)}%",
+        ]
+        for m in r3_modes
+    ]
+    tab("r3_modes", "ผลการขับทั้ง 6 โหมดที่ f_{step} = 400 Hz (n = 5) เปรียบเทียบ Signed Speed ก่อนกรอง (Raw) กับหลังกรองด้วย LPF 10 Hz "
+        "(± คือ SD ระหว่างการทำซ้ำ ส่วน Ripple SD คือการแกว่งภายในแต่ละครั้ง หน่วย RPM)",
+        ["โหมด", "ทฤษฎี\n(RPM)", "Raw เฉลี่ย ± SD\n(RPM)", "คลาด\n(%)", "Ripple SD\nRaw", "LPF เฉลี่ย\n(Ripple SD)", "Ripple\nลดลง"],
+        r3_rows,
+        [1200, 850, 2250, 1050, 1050, 2246, 1100],
+        ["left", "center", "center", "center", "center", "center", "center"],
+    )
+    fig("r45_freq", "Fig_S1_R4R5_FreqVsSpeed.png",
+        "ความสัมพันธ์ระหว่างความถี่กับความเร็วรอบทั้ง 6 โหมด (200 – 1,600 Hz, n = 5) (a) Signed Speed เทียบกับทฤษฎี "
+        "(จุดโปร่งสีแดงคือ Full Step ครั้งที่ 1 – 2 ที่เกิด Loss Step) และ (b) Heatmap ของ Ripple SD", 5.55)
+    doc.add(body(
+        f"ตลอด 48 เงื่อนไขของการเพิ่มความถี่แบบขั้นบันได (6 โหมด × 8 ความถี่; {FIG22['r45_freq']} และ{TAB22['r45_compact']} ส่วนตารางเต็มอยู่ใน{TAB22['r45_full48']}) "
+        f"ทุกครั้งที่มอเตอร์หมุนแบบ Synchronous มีความเร็วคลาดเคลื่อนจากทฤษฎีไม่เกิน {f(max_sync_err, 3)}% เช่น Full Step ที่ 400 Hz ได้ {f(full_400['sync_mean_rpm'], 3)} ± {f(full_400['sync_trial_sd_rpm'], 3)} RPM "
+        "ซึ่งเป็นค่าเดียวกับที่ใช้ตรวจสเกลของ Encoder ใน Lab 2.1 (ตารางที่ ข.1) "
+        "ข้อยกเว้นเดียวคือโหมด Full Step ซึ่งเกิด Loss Step ที่ 600 Hz ใน 2 จาก 5 ครั้ง (ครั้งที่ 1 และ 2) และหยุดนิ่งที่ 0.0 RPM ตลอดช่วง 600 – 1,600 Hz ที่เหลือ "
+        "เพราะเมื่อเกิด Loss Step แล้วมอเตอร์เริ่มหมุนใหม่ไม่ได้ที่ความถี่ที่สูงกว่า Pull-in (การทดลองที่ 2) "
+        f"ขณะที่ครั้งที่ 3 – 5 ยังหมุนตรงตามทฤษฎีจนถึง 1,600 Hz ({f(full_1600['sync_mean_rpm'], 3)} RPM) "
+        f"Heatmap ของ Ripple ใน{FIG22['r45_freq']}(b) แสดงว่าโหมด {' และ '.join(strong200)} สั่นแรงที่ 200 Hz "
+        f"และโหมด Full, Half และ 1/4 สั่นแรงที่ 600 Hz (Ripple SD {f(min(rip600_coarse), 1)} – {f(max(rip600_coarse), 1)} RPM) ซึ่งตรงกับย่าน Mid-band Resonance "
+        f"ส่วนโหมด 1/8 – 1/32 มี Ripple ที่ 600 Hz เพียง {f(min(rip600_fine), 1)} – {f(max(rip600_fine), 1)} RPM และไม่เกิด Loss Step เลย"
+    ))
+    doc.add(body(
+        "เซนเซอร์กระแส WCS1700 ที่ขา PA1 อยู่บนวงจรของ DC Motor จึงไม่ได้วัดกระแสเฟสของ Stepper Motor "
+        f"(ค่าที่อ่านได้ขณะเปิดและปิดไดรเวอร์ต่างกันเฉลี่ยเพียง {fsign(pa1_p['within_run_delta_clean_mean_counts'], 2)} counts; รายละเอียดใน{TAB22['check_step']}) "
+        f"ข้อดีและข้อเสียของแต่ละโหมดสรุปไว้ใน{TAB22['r7_pros']}"
+    ))
+    r45_rows = [
+        [
+            row["Mode"],
+            row["Speed_Range_RPM"],
+            f"{f(row['Sync_Max_Abs_Error_Pct'], 3)}%",
+            f(row["Ripple_SD_200Hz_RPM"], 1),
+            f(row["Ripple_SD_600Hz_RPM"], 1),
+            f(row["Ripple_SD_1000_1600Hz_Mean_RPM"], 1),
+            "Loss Step 2/5 ครั้ง (≥ 600 Hz)" if "2/5" in row["Stall_Summary"] else "ไม่เกิด Loss Step (5/5 ครั้ง)",
+        ]
+        for row in r45_comp
+    ]
+    tab("r45_compact", "สรุปการเพิ่มความถี่แบบขั้นบันได 200 – 1,600 Hz ทั้ง 6 โหมด (n = 5; ความคลาดเคลื่อนคิดเฉพาะครั้งที่ไม่เกิด Loss Step "
+        "Ripple SD หน่วย RPM และคอลัมน์สุดท้ายเป็นค่าเฉลี่ยช่วง 1,000 – 1,600 Hz; รายละเอียดครบ 48 เงื่อนไขอยู่ในตารางที่ ข.5)",
+        ["โหมด", "ช่วงความเร็ว\n(RPM)", "คลาดสูงสุด", "Ripple SD\n200 Hz", "Ripple SD\n600 Hz", "Ripple SD\n1–1.6 kHz", "สถานะ Loss Step"],
+        r45_rows,
+        [1200, 1250, 1200, 1050, 1050, 1150, 2846],
+        ["left", "center", "center", "center", "center", "center", "left"],
+    )
+    tab("r7_pros", "เปรียบเทียบข้อดี-ข้อเสียและการประยุกต์ใช้งานจริงของแต่ละโหมดการขับเคลื่อน",
+        ["โหมด", "ข้อดีและจุดเด่น", "ข้อจำกัด", "งานที่เหมาะสม"],
+        [
+            ["Wave (1.8°)", "ใช้กำลังไฟต่ำที่สุด (จ่ายครั้งละ 1 เฟส)", "แรงบิดเพียง 70.7% ของ Full Step สั่นสูง และ DRV8825 ไม่รองรับ", "โหลดเบามากที่ต้องการประหยัดพลังงาน (ต้องใช้วงจรขับเฉพาะ)"],
+            ["Full (1.8°)", "แรงบิดสูงในการขับแบบดั้งเดิม (บน DRV8825 เวกเตอร์กระแสเท่าโหมดอื่น) และใช้ความถี่พัลส์ต่ำที่สุดเมื่อเทียบที่ความเร็วรอบเท่ากัน",
+             f"Ripple สูง ({f(rip600_full, 1)} RPM ที่ 600 Hz) และเกิด Loss Step ที่ Resonance 600 Hz ได้ (2 ใน 5 ครั้ง)", "งานที่ต้องการแรงบิดสูงที่ความเร็วปานกลาง นอกย่าน Resonance"],
+            ["Half (0.9°)", "ละเอียดขึ้น 2 เท่า ผ่านย่าน 600 Hz ได้ครบ 5 ใน 5 ครั้ง และเร่งได้ถึงความเร็วสูง", "ต้องใช้ f_{step} สูงขึ้น 2 เท่า และยังหมุนกระตุกกว่าโหมด Microstep", "งานขับเคลื่อนทั่วไป เช่น เครื่องพิมพ์ 3 มิติ และสายพานลำเลียง"],
+            ["Microstep\n(1/4–1/32)", f"หมุนนุ่มนวลที่สุด (ละเอียดถึง 0.05625°) ลด Ripple ที่ 600 Hz ได้ {f(min(rip600_gain), 0)} – {f(max(rip600_gain), 0)} เท่า (1/8 – 1/32)",
+             "แรงบิดที่เพิ่มขึ้นต่อ 1 Microstep มีเพียง T_{hold}·sin(90°/M) และต้องใช้ f_{step} สูงขึ้น M เท่า", "แขนกล กล้องติดตามวัตถุ CNC และงานที่ต้องการความละเอียดสูงและเสียงเงียบ"],
+        ],
+        [1450, 2750, 2900, 2646],
+        ["left", "left", "left", "left"],
+    )
+
+    doc.add(h_sec("สรุปผลการทดลอง"))
+    doc.add(body(
+        "ผลการทดลองสนับสนุนสมมติฐานข้อ 1 และข้อ 3 และสนับสนุนข้อ 2 เพียงบางส่วน "
+        f"(1) ความเร็วรอบเป็นไปตามสมการที่ {EQ22['kinematics']} โดยคลาดเคลื่อนไม่เกิน {f(max_sync_err, 3)}% ในทุกเงื่อนไขที่ไม่เกิด Loss Step (ความเร็ว 1.875 – 480 RPM) "
+        f"และทำซ้ำได้เที่ยงตรง (SD ระหว่างครั้งในการเพิ่มความถี่แบบขั้นบันไดไม่เกิน {f(max_trial_sd, 2)} RPM) "
+        f"(2) Microstepping 1/8 – 1/32 ลด Ripple ที่ 600 Hz จาก {f(rip600_full, 1)} RPM (Full Step) เหลือ {f(min(rip600_fine), 1)} – {f(max(rip600_fine), 1)} RPM และไม่เกิด Loss Step เลย "
+        f"ต่างจาก Full Step ที่เกิด Loss Step 2 ใน 5 ครั้ง แต่โหมด Half และ 1/4 ยังสั่นแรงที่ 600 Hz (Ripple {f(rip600_half, 1)} และ {f(rip600_qtr, 1)} RPM) "
+        "การลด Resonance จึงเห็นชัดเมื่อใช้ Microstep ตั้งแต่ 1/8 ขึ้นไป และเมื่อเทียบที่ความเร็วเพลาเท่ากัน Ripple ลดลงจนถึงโหมด 1/4 – 1/8 แล้วถูกจำกัดด้วยความละเอียดของ Encoder "
+        f"และ (3) LPF 10 Hz ลด Ripple ได้ {f(red_min, 1)} – {f(red_max, 1)}% โดยค่าเฉลี่ยเปลี่ยนไม่เกิน {f(shift_max, 3)} RPM"
+    ))
+
+    doc.add(h_sec("อภิปรายผล"))
+    doc.add(body(
+        f"ความคลาดเคลื่อนที่ต่ำกว่า {f(err_cap, 2)}% แสดงว่าเมื่อมอเตอร์หมุนแบบ Synchronous ความเร็วเฉลี่ยถูกกำหนดโดยความถี่พัลส์จาก Crystal Oscillator ของ MCU โดยตรง "
+        "ไม่ขึ้นกับแรงดันหรือโหลดเหมือน DC Motor ใน Lab 2.1 ส่วนยอด FFT ที่ 400 Hz ขนาด "
+        f"{f(fftm['fstep_400hz_amp_rpm'], 1)} RPM คิดเป็นการแกว่งเชิงมุมเพียงประมาณ {f(fft_deg, 3)}° ซึ่งใกล้ความละเอียด 1 Count ของ Encoder ({f(count_deg, 3)}°) "
+        "ขนาดของยอดนี้จึงรวมผลของ Quantization ไว้ด้วย ไม่ใช่การกระตุกของโรเตอร์ทั้งหมด"
+    ))
+    doc.add(body(
+        "การเทียบ Ripple ที่ f_{step} เดียวกันยังไม่ใช่การเทียบที่เท่าเทียม เพราะความเร็วเพลาต่างกันถึง 32 เท่า และที่ความเร็วต่ำ Ripple ถูกจำกัดด้วย Quantization Step "
+        f"{f(r3['encoder_quantum_rpm_at_1khz'], 2)} RPM/count เมื่อเทียบที่ความเร็วเพลาเท่ากัน 60 RPM ({TAB22['r45_full48']}) Ripple ลดลงจาก {f(eq60[0], 1)} RPM (Full) "
+        f"เหลือ {f(eq60[1], 1)} RPM (Half) และ {f(eq60[2], 1)} RPM (1/4) แล้วคงที่ราว {f(eq60[3], 1)} RPM ที่ 1/8 แสดงว่า Microstepping ลดการกระตุกได้จริงจนถึงประมาณ 1/4 – 1/8 "
+        "ส่วนความละเอียดที่สูงกว่านั้น Encoder ที่ 1 kHz แยกความต่างไม่ได้ ทั้งนี้การสั่นแรงที่ 600 Hz ปรากฏที่ความถี่พัลส์เดียวกันในโหมด Full, Half และ 1/4 "
+        "ซึ่งมีความเร็วเพลาต่างกัน (180, 90 และ 45 RPM) จึงยังสรุปไม่ได้แน่ชัดว่าเกิดจาก Mid-band Resonance เชิงกลเพียงอย่างเดียว "
+        "นอกจากนี้ เมื่อมีโหลด แรงบิดที่เพิ่มขึ้นต่อ 1 Microstep มีเพียง T_{hold}·sin(90°/M) (ประมาณ 4.9% ของ T_{hold} ที่ M = 32) "
+        "ความละเอียดที่เพิ่มขึ้น M เท่าจึงไม่ได้ทำให้ความแม่นยำของตำแหน่งจริงดีขึ้น M เท่าเสมอไป"
+    ))
+    doc.add(body(
+        f"อีกประเด็นสำคัญคือวิธีคำนวณความเร็วเฉลี่ย ({FIG22['diag_step']}(a)) โมเดล Simulink เดิมแปลงความเร็วเป็นค่าสัมบูรณ์ |ω| ก่อนหาค่าเฉลี่ย "
+        f"แต่ที่ความเร็วต่ำหรือขณะสั่นแรง โรเตอร์แกว่งถอยหลังชั่วขณะ ทำให้ตัวอย่าง ω ร้อยละ {f(min(neg_pcts), 1)} – {f(max(neg_pcts), 1)} มีค่าเป็นลบ "
+        "การใช้ |ω| จะกลับค่าเหล่านี้เป็นบวก ค่าเฉลี่ยจึงสูงเกินจริงถึง "
+        f"+{f(half_200['old_abs_error_pct'], 1)}% (Half ที่ 200 Hz) และ +{f(r3_32['old_abs_error_pct'], 1)}% (1/32 ที่ 400 Hz) "
+        f"เมื่อใช้ Signed Speed ความคลาดเคลื่อนทุกเงื่อนไขจึงต่ำกว่า {f(err_cap, 2)}%"
+    ))
+
+    doc.add(h_sec("ข้อเสนอแนะ"))
+    doc.dashes([
+        "ควรคำนวณค่าเฉลี่ยและกรอง LPF จาก Signed ω เสมอ เพื่อหลีกเลี่ยง Bias จากการแปลงเป็นค่าสัมบูรณ์เมื่อมอเตอร์หมุนช้าหรือแกว่งข้ามศูนย์",
+        "ควรใช้โหมด 1/8 – 1/16 Microstep หรืออย่างน้อย Half Step เพื่อลดการสั่นและการเกิด Loss Step ในย่าน ~600 Hz และต่อเซนเซอร์กระแสอนุกรมกับสายเฟสหากต้องการวัดกระแสเฟสของ Stepper",
+    ])
+
+    doc.add(h_sec("อ้างอิง"))
+    refs([REF22["manual"], REF22["lec6"], REF22["stepper_bom"], REF22["drv_ds"], REF22["drv_bom"], REF22["nucleo_bom"], REF22["amt"]])
+
+    # ==========================================================================================
+    # EXPERIMENT 2: Loss Step, Pull-In Frequency & Acceleration vs Pull-Out (R6, R8, R9-R14)
+    # ==========================================================================================
+    doc.add(h_exp("การทดลองที่ 2 ปรากฏการณ์ Loss Step ความถี่ Pull-in และผลของอัตราเร่งต่อความถี่ Pull-out"))
+
+    doc.add(h_sec("จุดประสงค์"))
+    doc.numbered([
+        "เพื่ออธิบายหลักการและเงื่อนไขที่ทำให้เกิด Loss Step รวมถึงความแตกต่างระหว่างความถี่ Pull-in (ย่าน Start/Stop) กับความถี่ Pull-out (ย่าน Slew)",
+        "เพื่อวัดและเปรียบเทียบความถี่ Pull-in ของโหมด Full Step และ Half Step โดยสั่งความถี่แบบ Step Input จากหยุดนิ่ง พร้อมตรวจสอบการทำซ้ำ",
+        "เพื่อวิเคราะห์ผลของอัตราเร่งเชิงเส้น (500 – 4,000 Hz/s) ต่อความถี่ Pull-out และจำแนกสาเหตุของ Loss Step ที่เกิดขึ้นจริง",
+    ])
+
+    doc.add(h_sec("สมมติฐาน"))
+    doc.add(body(
+        "สมมติฐานที่ 1 (Pull-in): โหมด Half Step จะมีความถี่ Pull-in สูงกว่า Full Step ประมาณ 2 เท่า แต่ความเร็วรอบ ณ จุด Pull-in ของทั้งสองโหมดจะใกล้เคียงกัน "
+        "เพราะแต่ละ Step ของ Half Step มีมุมเพียงครึ่งหนึ่ง (0.9°) และเกิด Resonance น้อยกว่า โรเตอร์จึงเริ่มหมุนตามสนามได้ทันที่ความถี่พัลส์สูงกว่า "
+        "สมมติฐานที่ 2 (Pull-out): การเร่งความถี่ขึ้นแบบ Ramp จะทำให้ความถี่ Pull-out สูงกว่า Pull-in หลายเท่า เพราะโรเตอร์มีเวลาเร่งตามสนามทีละน้อย "
+        "และจากสมการสมดุลแรงบิด T_{e}(f_{step}) ≥ T_{L} + J_{total}α อัตราเร่งที่สูงขึ้นต้องใช้แรงบิดไปเร่งความเฉื่อยมากขึ้น จึงเหลือแรงบิดไว้ตามสนามน้อยลง "
+        "ความถี่ Pull-out จึงควรลดลงเมื่ออัตราเร่งเพิ่มขึ้น ทั้งนี้ทฤษฎีระบุว่าการเร่งช้าเกินไปอาจทำให้โรเตอร์อยู่ในย่าน Mid-band Resonance นานจนเกิด Loss Step ได้เช่นกัน"
+    ))
+
+    doc.add(h_sec("ตัวแปร"))
+    doc.variables([
+        ("ตัวแปรต้น:", ["(1) ความถี่ของ Step Input จากหยุดนิ่ง 10 ระดับ (200 – 1,600 Hz ขั้นละ 200 Hz และ 2,000, 2,400 Hz; R6) "
+                        "และ (2) อัตราเร่งของ Ramp เชิงเส้นจาก 200 Hz ถึง 8,000 Hz ที่ 500, 1,000, 2,000 และ 4,000 Hz/s (R8) ทั้งในโหมด Full Step และ Half Step"]),
+        ("ตัวแปรตาม:", ["ความถี่ Pull-in และ Pull-out (Hz และ RPM), จำนวน Full Step ที่สูญเสียสะสม N_{lost} และสาเหตุของ Loss Step"]),
+        ("ตัวแปรควบคุม:", ["Hybrid Stepper Motor 1.8° ไดรเวอร์ DRV8825 แหล่งจ่าย 24 V Current Limit คงที่ ไม่มีโหลด ปิดไดรเวอร์ (EN = 1) เพื่อรีเซ็ต N_{lost} ก่อนการขับทุกครั้ง "
+                           "คาบการสุ่มตัวอย่าง 1 ms และทำซ้ำ 5 ครั้งต่อเงื่อนไข"]),
+    ])
+
+    doc.add(h_sec("เอกสารและงานวิจัยที่เกี่ยวข้อง"))
+    doc.add(body(
+        "Loss Step (หรือ Pole Slipping) คือการที่โรเตอร์หมุนตามสนามแม่เหล็กของสเตเตอร์ไม่ทัน เมื่อโรเตอร์ล้าหลังสนามเป็นมุม δ จะเกิดแรงบิดดึงกลับ T_{e} = T_{hold}·sin(δ) "
+        f"ตามสมการที่ {EQ22['torque_rl']} ตราบใดที่แรงบิดนี้มากพอสำหรับโหลด T_{{L}} แรงบิดที่ใช้เร่งความเฉื่อย J_{{total}}α และแรงเสียดทานหนืด Bω โรเตอร์จะตามสนามได้ "
+        "แรงบิดดึงกลับสูงสุดที่ δ = 90° ทางไฟฟ้า (1 Full Step) เมื่อมุมล้าหลังเกินค่านี้ แรงบิดจะลดลงแม้โรเตอร์ล้าหลังมากขึ้น ระบบจึงไม่เสถียร "
+        "และเมื่อเกิน 180° แรงบิดจะกลับทิศ โรเตอร์จึงตกไปยังตำแหน่งสมดุลถัดไปซึ่งห่างออกไป 360° ทางไฟฟ้า Pole Slipping หนึ่งครั้งจึงสูญเสีย 4 Full Step (7.2°) "
+        f"แรงบิดที่มอเตอร์ให้ได้ลดลงเมื่อความถี่สูงขึ้นด้วยสองสาเหตุ ซึ่งเห็นได้จากสมการแรงดันของขดลวดในสมการที่ {EQ22['torque_rl']} คือ "
+        "(1) ความเหนี่ยวนำ L ทำให้กระแสต้องใช้เวลาประมาณค่าคงตัวเวลา τ_{e} = L/R (Lecture 11) ในการขึ้นถึงค่าเต็ม เมื่อคาบพัลส์สั้นลงจนใกล้ τ_{e} กระแสจึงขึ้นไม่ทัน "
+        "และ (2) Back-EMF e_{b} ซึ่งเพิ่มตามความเร็ว ω หักล้างแรงดันจากแหล่งจ่าย จึงเหลือแรงดันสำหรับขับกระแสน้อยลง"
+    ))
+    eq("torque_rl", r"T_{e}\paren{f_{step}} = T_{hold}\text{sin}\paren{δ} \ge T_{L} + J_{total}α + B\omega \comma v_{s} = R i + L \frac{di}{dt} + e_{b}")
+    doc.add(body(
+        f"เส้นโค้งแรงบิด-ความเร็ว ({FIG22['ts_curve']}(a)) แบ่งการทำงานออกเป็นสองย่าน คือย่าน Start/Stop ใต้เส้น Pull-in ซึ่งมอเตอร์เริ่มหมุนหรือหยุดได้ทันทีที่ความถี่นั้นโดยไม่เกิด Loss Step "
+        f"และย่าน Slew ระหว่างเส้น Pull-in กับเส้น Pull-out ซึ่งมอเตอร์หมุนต่อได้ก็ต่อเมื่อค่อย ๆ เร่งความถี่ขึ้นแบบ Ramp ({FIG22['ts_curve']}(b)) เท่านั้น "
+        "บนเส้นโค้งยังมี Resonance Dip ที่แรงบิดลดลงในช่วงกลาง (~600 Hz) ซึ่งมอเตอร์มีโอกาสเกิด Loss Step สูง "
+        f"สำหรับ Ramp เชิงเส้นตามสมการที่ {EQ22['ramp_accel']} ที่อัตราเร่ง a (Hz/s) เท่ากัน Half Step (M = 2) มีความเร่งเชิงมุม α และแรงบิดที่ใช้เร่งความเฉื่อยเพียงครึ่งหนึ่งของ Full Step "
+        f"Loss Step ในการทดลองนี้วัดเป็นจำนวน Full Step ที่สูญเสียสะสม N_{{lost}} ตามสมการที่ {EQ22['lost_steps']} ซึ่งเท่ากับจำนวน Step ที่สั่ง "
+        "(คำนวณจากความถี่ f_{echo} ที่บอร์ดส่งกลับเพื่อยืนยันว่าสร้างพัลส์จริง) ลบด้วยจำนวน Step ที่โรเตอร์หมุนได้จริงซึ่งวัดจาก Encoder"
+    ))
+    eq("ramp_accel", r"f\paren{t} = f_{0} + a t \comma α = \frac{d\omega}{dt} = \frac{2\pi a}{M N_{full}}")
+    eq("lost_steps", r"N_{lost}\paren{t} = \frac{1}{M}\sum f_{echo}[k] T_{s} − \frac{N_{full}}{2\pi}\sum \omega[k] T_{s}")
+    fig("ts_curve", "D6_Torque_Speed_PullIn_PullOut.png",
+        "(a) เส้นโค้งแรงบิด-ความเร็วแสดงย่าน Start/Stop (ใต้เส้น Pull-in), ย่าน Slew (ระหว่างเส้น Pull-in กับ Pull-out), Resonance Dip ~600 Hz "
+        "และแรงบิดที่ต้องเผื่อไว้เร่งความเฉื่อย T_{accel} = Jα และ (b) การเร่งความถี่แบบ Ramp เทียบกับการสั่งความถี่แบบ Step Input", 5.5)
+
+    def _by_accel(regime):
+        """'4 ครั้งที่ 500 Hz/s และ 1 ครั้งที่ 1,000 Hz/s' for one Full-step regime."""
+        parts = [f"{c['regime_counts'][regime]} ครั้งที่ {thousands(c['accel_hz_s'])} Hz/s"
+                 for c in (f500, f1000, f2000, f4000) if c["regime_counts"][regime]]
+        return ", ".join(parts[:-1]) + (" และ " if len(parts) > 1 else "") + parts[-1]
+
+    doc.add(h_sec("ขั้นตอนการดำเนินงาน"))
+    doc.steps([
+        "ทดสอบ Pull-in (R6, Exp Mode 4): สั่งความถี่แบบ Step Input จากหยุดนิ่งทีละระดับ 10 ระดับ (200 – 2,400 Hz) ขับระดับละ 2.5 s แล้วปิดไดรเวอร์ (EN = 1) พัก 1.5 s "
+        "เพื่อให้มอเตอร์หยุดและรีเซ็ต N_{lost} ทำซ้ำ 5 ครั้งทั้งโหมด Full และ Half ระดับใดที่ Signed Speed เฉลี่ยในช่วง Steady State ต่ำกว่าร้อยละ 85 ของทฤษฎี "
+        "และ N_{lost} เฉลี่ยใน 0.2 s สุดท้ายของระดับนั้น ≥ 4 Full Step (เท่ากับ Pole Slipping 1 ครั้ง) ถือว่าเกิด Loss Step "
+        "ความถี่ Pull-in ของแต่ละครั้งคือระดับสูงสุดที่มอเตอร์เริ่มหมุนได้ก่อนเกิด Loss Step ครั้งแรก จึงมีความละเอียดเท่ากับระยะห่างของระดับ (200 Hz)",
+        "ทดสอบอัตราเร่งและ Pull-out (R8, Exp Mode 5): เริ่มจากคงความถี่ไว้ที่ 200 Hz นาน 0.5 s ให้โรเตอร์หมุนตามสนามได้ก่อน "
+        "(หากเริ่ม Ramp จาก 0 Hz คำสั่งแรกซึ่งต่ำมาก เช่น 0.5 Hz จะถูกโหลดเป็นคาบของ Timer ยาวถึง 2 s ทำให้มอเตอร์หยุดอยู่กับที่ในช่วงต้น) "
+        "แล้วเพิ่มความถี่เชิงเส้นจนถึงความถี่สูงสุดของการทดสอบ 8,000 Hz ที่อัตราเร่ง 500, 1,000, 2,000 และ 4,000 Hz/s คงไว้ที่ 8,000 Hz นาน 1 s แล้วปิดไดรเวอร์ "
+        "ทำซ้ำเงื่อนไขละ 5 ครั้งทั้งสองโหมด (รวม 40 ไฟล์)",
+        "กำหนดความถี่ Pull-out ของแต่ละครั้งเป็นความถี่ f_{echo} ณ จุดเริ่มเกิด Loss Step โดยหาตำแหน่งแรกที่ Moving Average ย้อนหลัง 80 ms ของความเร็วจริงต่ำกว่าร้อยละ 70 ของทฤษฎี "
+        "แล้วย้อนเวลากลับไปยังจุดสุดท้ายที่ Moving Average 20 ms ยังไม่ต่ำกว่าร้อยละ 90 ของทฤษฎี เพื่อให้ได้ขณะที่เริ่มเกิด Loss Step จริง "
+        f"(ต่างจากผลของสคริปต์ MATLAB เดิมไม่เกิน {f(r8['max_onset_diff_vs_old_matlab_hz'], 0)} Hz) ครั้งที่ไม่เกิด Loss Step จนถึง 8,000 Hz บันทึกเป็น ≥ 8,000 Hz "
+        "เพราะ Pull-out จริงสูงกว่าที่ทดสอบได้ จากนั้นจำแนกสาเหตุตามความถี่ที่เกิด Loss Step ได้แก่ ต่ำกว่า 1,000 Hz = Mid-band Resonance, 2,550 – 2,650 Hz = Glitch จากการเปลี่ยนค่า Prescaler ของเฟิร์มแวร์ "
+        "และความถี่อื่น = ขีดจำกัดทางกายภาพ และสรุปแต่ละเงื่อนไขด้วยมัธยฐาน [Q1–Q3] และค่าต่ำสุด–สูงสุดแทนค่าเฉลี่ย ± SD เพราะผลบางเงื่อนไขแยกเป็นกลุ่มตามสาเหตุ",
+    ])
+
+    doc.add(h_sec("ผลการทดลอง"))
+    fig("r6_pullin", "Fig_S3_R6_PullIn_FullVsHalf.png",
+        "ผลการทดสอบ Pull-in โดยสั่งความถี่แบบ Step Input จากหยุดนิ่ง (n = 5) (a) Signed Speed คิดเป็นร้อยละของทฤษฎีในแต่ละระดับความถี่ "
+        "และ (b) ความถี่ Pull-in ของแต่ละครั้งพร้อมค่าเฉลี่ย ± SD ของ Full Step เทียบกับ Half Step", 5.55)
+    doc.add(body(
+        f"เมื่อสั่งให้เริ่มหมุนจากหยุดนิ่ง ({FIG22['r6_pullin']} และ{TAB22['r6_r8_summary']}) ความถี่ Pull-in ของ Full Step เฉลี่ย {f(r6_full['pullin_mean_hz'], 0)} ± {f(r6_full['pullin_sd_hz'], 0)} Hz "
+        f"({f(r6_full['pullin_mean_rpm'], 0)} ± {f(r6_full['pullin_sd_rpm'], 0)} RPM) และของ Half Step เฉลี่ย {thousands(r6_half['pullin_mean_hz'])} ± {f(r6_half['pullin_sd_hz'], 0)} Hz "
+        f"({f(r6_half['pullin_mean_rpm'], 0)} ± {f(r6_half['pullin_sd_rpm'], 0)} RPM) Half Step จึงเริ่มหมุนได้ที่ความถี่พัลส์สูงกว่า {f(S['R6']['half_to_full_freq_ratio'], 2)} เท่า "
+        f"แต่ความเร็วรอบ ณ จุด Pull-in แทบเท่ากัน ({f(S['R6']['half_to_full_rpm_ratio'], 2)} เท่า) "
+        f"ใน{FIG22['r6_pullin']}(a) ระดับที่มอเตอร์เริ่มหมุนได้มีความเร็วประมาณ 100% ของทฤษฎี (เช่น Half Step ที่ 200 Hz = {f(r6_half_200['signed_pct_mean'], 1)}%) "
+        "ส่วนระดับที่เกิด Loss Step มีความเร็วใกล้ 0% เพราะโรเตอร์สั่นอยู่กับที่ และระดับที่ผลต่างกันระหว่างการทำซ้ำ (เช่น Full Step ที่ 600 Hz ซึ่งเริ่มหมุนได้ 2 ใน 5 ครั้ง) "
+        f"มีค่าเฉลี่ยอยู่ระหว่างสองค่านี้ ยกเว้น Full Step ที่ 800 Hz ซึ่งโรเตอร์หมุนถอยหลังช้า ๆ (Backward Creep; เฉลี่ย {f(r6_full_800['signed_pct_mean'], 1)}% หรือ {f(r6_full_800['signed_rpm_mean'], 1)} RPM)"
+    ))
+    fig("r8_ts", "Fig_S4_R8_LossStep_TimeSeries.png",
+        "สัญญาณเวลาที่อัตราเร่ง 2,000 Hz/s (บน: ความเร็ว, ล่าง: N_{lost}) (a) Full Step ครั้งที่ 3 เกิด Glitch ที่จุดเปลี่ยนค่า Prescaler ของ TIM20 (~2,600 Hz) "
+        "(b) Full Step ครั้งที่ 5 เกิด Loss Step จากขีดจำกัดทางกายภาพที่ 4,140 Hz (1,242 RPM) และ (c) Half Step ครั้งที่ 1 เร่งถึง 8,000 Hz (1,200 RPM) โดยไม่เกิด Loss Step", 5.55)
+    fig("r8_accel", "Fig_S5_R8_PullOut_vs_Accel.png",
+        "ความถี่และความเร็วรอบ ณ จุดที่เกิด Loss Step ของการเร่งแบบ Ramp ทั้ง 40 ครั้ง และของ Step Input (Pull-in) 10 ครั้ง แยกตามสาเหตุ "
+        "(a) ความถี่พัลส์ (Hz) และ (b) ความเร็วเพลา (RPM)", 5.55)
+    doc.add(body(
+        f"ในการเร่งแบบ Ramp (R8; {FIG22['r8_ts']}, {FIG22['r8_accel']} และ{TAB22['r6_r8_summary']}) ความถี่สูงสุดที่มอเตอร์ทำได้สูงกว่า Pull-in "
+        f"ประมาณ {f(ramp_ratio_lo, 1)} – {f(ramp_ratio_hi, 1)} เท่า แต่ Loss Step ของ Full Step ทั้ง 20 ครั้งแบ่งตามสาเหตุได้ 3 กลุ่ม "
+        f"(1) เกิด Loss Step ในย่าน Resonance {f(r8_ft['resonance_600_range_hz'][0], 1)} – {f(r8_ft['resonance_600_range_hz'][1], 0)} Hz จำนวน {r8_ft['resonance_600']} ครั้ง "
+        f"({_by_accel('resonance_600')}) "
+        f"(2) เกิด Glitch แล้ว Loss Step ที่ความถี่เกือบคงที่ {thousands(r8_ft['psc_glitch_2594_range_hz'][0])} – {thousands(r8_ft['psc_glitch_2594_range_hz'][1])} Hz จำนวน {r8_ft['psc_glitch_2594']} ครั้ง "
+        f"ซึ่งเกิดได้ทุกอัตราเร่ง ({FIG22['r8_ts']}(a)) และมีสาเหตุจากเฟิร์มแวร์ (อธิบายในหัวข้ออภิปรายผล) "
+        f"และ (3) เกิด Loss Step เพราะแรงบิดไม่พอที่ความเร็วสูง ซึ่งเป็นขีดจำกัดทางกายภาพของมอเตอร์ ที่ {thousands(r8_ft['physical_ceiling_range_hz'][0])} – {thousands(r8_ft['physical_ceiling_range_hz'][1])} Hz "
+        f"({thousands(r8_ft['physical_ceiling_range_rpm'][0])} – {thousands(r8_ft['physical_ceiling_range_rpm'][1])} RPM) จำนวน {r8_ft['physical_ceiling']} ครั้ง "
+        f"({_by_accel('physical_ceiling')}; {FIG22['r8_ts']}(b))"
+    ))
+    doc.add(body(
+        f"สำหรับ Half Step มอเตอร์ผ่านทั้งย่าน 600 Hz และ 2,594 Hz ได้ทุกครั้ง โดย {r8_ht['censored_8000']} จาก 20 ครั้งเร่งถึง 8,000 Hz (1,200 RPM) โดยไม่เกิด Loss Step ({FIG22['r8_ts']}(c)) "
+        f"ค่า N_{{lost}} สูงสุดของครั้งเหล่านี้มีเพียง {f(min(half_cens_peaks), 1)} – {f(max(half_cens_peaks), 1)} Step ซึ่งเกิดจากเวลาหน่วงของการสื่อสาร UART ประมาณ 1.5 ms "
+        "ระหว่างคำสั่งกับความเร็วที่วัดได้ ไม่ใช่ Loss Step จริง "
+        f"ส่วนอีก {r8_ht['physical_ceiling']} ครั้งเกิด Loss Step จากขีดจำกัดทางกายภาพที่ {thousands(r8_ht['physical_ceiling_range_hz'][0])} – {thousands(r8_ht['physical_ceiling_range_hz'][1])} Hz "
+        f"({thousands(r8_ht['physical_ceiling_range_rpm'][0])} – {thousands(r8_ht['physical_ceiling_range_rpm'][1])} RPM; N_{{lost}} {thousands(min(half_stall_peaks))} – {thousands(max(half_stall_peaks))} Step) "
+        f"เมื่อพิจารณาเป็นความเร็วเพลา ({FIG22['r8_accel']}(b)) ขีดจำกัดทางกายภาพของทั้งสองโหมดจึงอยู่ในช่วงใกล้เคียงกัน ประมาณ {thousands(ceil_rpm_lo)} – {thousands(ceil_rpm_hi)} RPM "
+        "แม้ความถี่พัลส์จะต่างกันเกือบ 2 เท่า"
+    ))
+
+    def _r8_row(mode_th, cond_lbl, med_hz, q1, q3, mn, mx, med_rpm, regimes_txt, is_cens=False):
+        pref = "≥ " if is_cens else ""
+        return [
+            mode_th,
+            cond_lbl,
+            f"{pref}{thousands(med_hz)} [{thousands(q1)}–{thousands(q3)}]",
+            f"{thousands(mn)}–{pref}{thousands(mx)}",
+            f"{pref}{thousands(med_rpm)}",
+            regimes_txt,
+        ]
+
+    def _pullin_txt(m):
+        return f"เริ่มหมุนได้ (เฉลี่ย {thousands(m['pullin_mean_hz'])} ± {f(m['pullin_sd_hz'], 0)} Hz)"
+
+    r8_rows = [
+        _r8_row("Full", "Step (R6)", r6_full["pullin_median_hz"], r6_full["pullin_q1_hz"], r6_full["pullin_q3_hz"],
+                r6_full["pullin_min_hz"], r6_full["pullin_max_hz"], r6_full["pullin_median_hz"] * 0.3, _pullin_txt(r6_full)),
+    ]
+    for c in (f500, f1000, f2000, f4000):
+        rc = c["regime_counts"]
+        parts = []
+        if rc["resonance_600"]:
+            parts.append(f"Resonance {rc['resonance_600']}")
+        if rc["psc_glitch_2594"]:
+            parts.append(f"PSC Glitch {rc['psc_glitch_2594']}")
+        if rc["physical_ceiling"]:
+            parts.append(f"Physical {rc['physical_ceiling']}")
+        r8_rows.append(_r8_row("Full", f"{thousands(c['accel_hz_s'])} Hz/s", c["median_hz"], c["q1_hz"], c["q3_hz"],
+                               c["min_hz"], c["max_hz"], c["median_rpm"], ", ".join(parts)))
+    r8_rows.append(
+        _r8_row("Half", "Step (R6)", r6_half["pullin_median_hz"], r6_half["pullin_q1_hz"], r6_half["pullin_q3_hz"],
+                r6_half["pullin_min_hz"], r6_half["pullin_max_hz"], r6_half["pullin_median_hz"] * 0.15, _pullin_txt(r6_half))
+    )
+    for c in (h500, h1000, h2000, h4000):
+        rc = c["regime_counts"]
+        txt = f"No Loss Step {rc['censored_8000']}"
+        if rc["physical_ceiling"]:
+            txt += f", Physical {rc['physical_ceiling']}"
+        r8_rows.append(_r8_row("Half", f"{thousands(c['accel_hz_s'])} Hz/s", c["median_hz"], c["q1_hz"], c["q3_hz"],
+                               c["min_hz"], c["max_hz"], c["median_rpm"], txt, is_cens=(c["median_hz"] >= 8000)))
+    tab("r6_r8_summary", "สรุปความถี่ Pull-in จาก Step Input (R6) และความถี่ที่เกิด Loss Step ขณะเร่งแบบ Ramp จากทุกสาเหตุ (R8, ทดสอบถึง 8,000 Hz, n = 5) "
+        "คอลัมน์สุดท้ายคือจำนวนครั้ง (จาก 5) ตามสาเหตุ: Resonance = Loss Step ในย่าน ~600 Hz, PSC Glitch = Glitch ที่ ~2,594 Hz จากเฟิร์มแวร์, "
+        "Physical = แรงบิดไม่พอที่ความเร็วสูง และ No Loss Step = ไม่เกิด Loss Step จนถึง 8,000 Hz (รายงานเป็น ≥)",
+        ["โหมด", "เงื่อนไข", "มัธยฐาน [Q1–Q3]\n(Hz)", "ต่ำสุด–สูงสุด\n(Hz)", "มัธยฐาน\n(RPM)", "สาเหตุ (จำนวนครั้ง)"],
+        r8_rows,
+        [700, 1250, 2300, 1700, 1250, 2546],
+        ["center", "center", "center", "center", "center", "left"],
+    )
+
+    doc.add(h_sec("สรุปผลการทดลอง"))
+    doc.add(body(
+        f"ผลสนับสนุนสมมติฐานที่ 1: Half Step มีความถี่ Pull-in {thousands(r6_half['pullin_mean_hz'])} ± {f(r6_half['pullin_sd_hz'], 0)} Hz "
+        f"หรือ {f(S['R6']['half_to_full_freq_ratio'], 2)} เท่าของ Full Step ({f(r6_full['pullin_mean_hz'], 0)} ± {f(r6_full['pullin_sd_hz'], 0)} Hz) ที่ความเร็วรอบใกล้เคียงกัน "
+        f"({f(r6_half['pullin_mean_rpm'], 0)} เทียบกับ {f(r6_full['pullin_mean_rpm'], 0)} RPM) ส่วนสมมติฐานที่ 2 ได้รับการสนับสนุนเพียงบางส่วน: "
+        f"การเร่งแบบ Ramp ทำให้หมุนได้ที่ความถี่สูงกว่า Pull-in {f(ramp_ratio_lo, 1)} – {f(ramp_ratio_hi, 1)} เท่าจริง แต่ไม่พบว่า Pull-out ลดลงเมื่ออัตราเร่งเพิ่มขึ้น "
+        f"เพราะผลถูกบดบังด้วย Loss Step ที่ ~600 Hz เมื่อเร่งช้า ({f500['regime_counts']['resonance_600']} ใน 5 ครั้งที่ 500 Hz/s) "
+        f"และ Glitch ที่ 2,594 Hz จากเฟิร์มแวร์ ({r8_ft['psc_glitch_2594']} จาก 20 ครั้งของ Full Step) "
+        f"ขีดจำกัดทางกายภาพของทั้งสองโหมดอยู่ที่ความเร็วเพลาใกล้เคียงกัน ประมาณ {thousands(ceil_rpm_lo)} – {thousands(ceil_rpm_hi)} RPM"
+    ))
+
+    psc_peak_hz = [d["PSC1to0_Peak_Freq_Median_Hz"] for d in psc_diag]
+    doc.add(h_sec("อภิปรายผล"))
+    doc.add(body(
+        f"ความเร็วรอบ ณ จุด Pull-in ที่ใกล้เคียงกันของทั้งสองโหมด ({f(r6_half['pullin_mean_rpm'], 0)} เทียบกับ {f(r6_full['pullin_mean_rpm'], 0)} RPM) "
+        "สอดคล้องกับแนวคิดว่าขีดจำกัดการเริ่มหมุนจากหยุดนิ่งขึ้นกับว่าโรเตอร์เร่งจากศูนย์ให้ทันความเร็วของสนามได้หรือไม่ ซึ่งกำหนดโดยอัตราส่วนแรงบิดต่อความเฉื่อย T_{pull-in}/J "
+        "ไม่ใช่จำนวนพัลส์ต่อวินาทีโดยตรง เมื่อ Half Step ใช้ Step Angle เพียงครึ่งหนึ่ง ความถี่ Pull-in ที่ความเร็วเท่ากันจึงสูงขึ้นประมาณ 2 เท่า "
+        f"({f(S['R6']['half_to_full_freq_ratio'], 2)} เท่า) ทั้งนี้ระดับความถี่ห่างกัน 200 Hz (60 RPM สำหรับ Full และ 30 RPM สำหรับ Half) ผลต่าง 6 RPM จึงเล็กกว่าความละเอียดของการทดสอบ "
+        f"และ Full Step เริ่มเกิด Loss Step ที่ 600 Hz ซึ่งตรงกับย่าน Resonance พอดี จึงอาจมีผลจาก Resonance ร่วมด้วย ส่วนการหมุนถอยหลัง {f(r6_full_800['signed_pct_mean'], 1)}% ของ Full Step ที่ 800 Hz "
+        "น่าจะเกิดจาก Pole Slipping แบบเป็นจังหวะ (Subharmonic Pole Slipping) ซึ่งโรเตอร์ตกไปยังตำแหน่งสมดุลด้านหลังซ้ำ ๆ จึงเคลื่อนถอยหลังสุทธิ"
+    ))
+    doc.add(body(
+        "การจำแนกสาเหตุของ Loss Step ใน R8 อธิบายผลที่ดูขัดกับสมมติฐานที่ 2 ได้ดังนี้ "
+        f"(1) ที่ 500 Hz/s มอเตอร์ใช้เวลาผ่านช่วง ±100 Hz รอบ Resonance 600 Hz นานถึง {f(200 / 500, 2)} s (เทียบกับ {f(200 / 2000, 2)} s ที่ 2,000 Hz/s) "
+        "การแกว่งของโรเตอร์จึงสะสมจนมุมล้าหลังเกิน 90° ทางไฟฟ้าและเกิด Loss Step "
+        f"(2) Glitch ที่ {thousands(r8_ft['psc_glitch_2594_range_hz'][0])} – {thousands(r8_ft['psc_glitch_2594_range_hz'][1])} Hz ใน {r8_ft['psc_glitch_2594']} จาก 20 ครั้งของ Full Step "
+        "เกิดจากเฟิร์มแวร์ ไม่ใช่ตัวมอเตอร์ เพราะ TIM20 ที่สร้างพัลส์ STEP เป็น Timer 16 บิต (ค่าคาบ ARR ไม่เกิน 65,535) "
+        f"เมื่อความถี่ข้าม 170 MHz/65,536 = {thousands(r8['tim20_psc_1_to_0_exact_hz'], 2)} Hz เฟิร์มแวร์ต้องเปลี่ยนค่า Prescaler (PSC) ของ Timer จาก 1 เป็น 0 "
+        "และหากค่า PSC กับ ARR ใหม่ไม่ถูกโหลดพร้อมกัน จะเกิดคาบพัลส์ผิดปกติชั่วขณะ "
+        f"(จุดเปลี่ยนลักษณะเดียวกันเกิดที่ PSC 2 → 1 = {thousands(r8['tim20_psc_2_to_1_exact_hz'], 0)} Hz ด้วย) "
+        f"หลักฐานสำคัญมาจาก Half Step ({FIG22['diag_step']}(b)): ที่ความถี่พัลส์ {thousands(min(psc_peak_hz))} – {thousands(max(psc_peak_hz))} Hz "
+        f"(ความเร็วเพลาเพียง {thousands(r8['tim20_psc_1_to_0_exact_hz'] * 0.15)} RPM) ความเร็วกระตุกแรง ±{f(psc_err_min, 0)} – {f(psc_err_max, 0)} RPM "
+        f"(SD {f(psc_sd_min, 1)} – {f(psc_sd_max, 1)} RPM) แต่ที่ความเร็วเพลา 780 RPM ซึ่งเท่ากับความเร็วที่ Full Step เกิด Glitch (Half Step ใช้ 5,200 Hz) "
+        f"ความเร็วกลับนิ่ง (SD เพียง {f(calm_sd_min, 1)} – {f(calm_sd_max, 1)} RPM) แสดงว่า Glitch นี้ขึ้นกับความถี่พัลส์ ไม่ใช่ความเร็วเชิงกลของมอเตอร์"
+    ))
+    doc.add(body(
+        f"ดังนั้นที่มัธยฐานของ Full Step ที่ 4,000 Hz/s ({thousands(f4000['median_hz'])} Hz) ต่ำกว่าที่ 2,000 Hz/s ({thousands(f2000['median_hz'])} Hz) "
+        f"จึงเกิดจากจำนวนครั้งที่เกิด Glitch ที่ 2,594 Hz ({f4000['regime_counts']['psc_glitch_2594']} เทียบกับ {f2000['regime_counts']['psc_glitch_2594']} ใน 5 ครั้ง) "
+        f"ไม่ใช่แรงบิดเร่งความเฉื่อย ครั้งที่ผ่านจุดนี้ได้ที่ 4,000 Hz/s ยังเร่งได้ถึง {thousands(f4000['max_hz'])} Hz "
+        f"สำหรับคำถามว่าอัตราเร่งมีผลต่อความถี่ที่เกิด Loss Step อย่างไร อัตราเร่ง 500 – 4,000 Hz/s เทียบเป็นความเร่งเชิงมุมของ Full Step ได้ "
+        f"α = {f(alpha_full[0], 1)} – {f(alpha_full[3], 1)} rad/s² (สมการที่ {EQ22['ramp_accel']}; Half Step มีค่าครึ่งหนึ่ง) "
+        f"หากประมาณ J_{{total}} ของโรเตอร์ NEMA 17 รวม Encoder และ Coupling ในระดับ 10^{{-5}} kg·m² (ควรยืนยันจาก Datasheet) J_{{total}}α "
+        f"จะมีเพียงประมาณ {f(1e-5 * alpha_full[0] * 1000, 2)} – {f(1e-5 * alpha_full[3] * 1000, 1)} mN·m ซึ่งน้อยมากเมื่อเทียบกับ Holding Torque ระดับหลายร้อย mN·m ของมอเตอร์ขนาดนี้ "
+        "ความถี่ที่เกิด Loss Step จากขีดจำกัดทางกายภาพจึงไม่เปลี่ยนตามอัตราเร่งอย่างชัดเจนในช่วงที่ทดสอบ ผลของอัตราเร่งที่เห็นจริงคือการเร่งช้า (500 Hz/s) ทำให้มอเตอร์อยู่ในย่าน ~600 Hz นานและเกิด Loss Step บ่อยขึ้น "
+        "ส่วนขีดจำกัดที่ความเร็วสูงซึ่งอยู่ที่ความเร็วเพลาใกล้เคียงกันในทั้งสองโหมด สอดคล้องกับ Back-EMF และ L/R ของขดลวด ซึ่งขึ้นกับความถี่ทางไฟฟ้าที่แปรตามความเร็วเพลา "
+        "ในงานจริงจึงควรใช้ Half Step หรือ Microstep และเร่งให้ผ่านย่าน ~600 Hz ได้เร็ว"
+    ))
+
+    doc.add(h_sec("ข้อเสนอแนะ"))
+    doc.dashes([
+        "ควรแก้เฟิร์มแวร์ให้โหลดค่า PSC และ ARR ของ TIM20 พร้อมกัน (Preload ที่ Update Event) หรือใช้ Prescaler คงที่หรือ Timer 32 บิต เพื่อกำจัด Glitch ที่ 2,594 Hz",
+        "ควรใช้ Half Step หรือ Microstep ร่วมกับโปรไฟล์ความเร็วแบบ S-Curve เพื่อผ่านย่าน Resonance ~600 Hz และเพิ่มความถี่สูงสุดของการทดสอบให้เกิน 8,000 Hz เพื่อวัด Pull-out ของ Half Step ได้ครบ",
+        "ควรใช้ Encoder ตรวจจับ N_{lost} แบบ Closed-loop เพื่อชดเชย Step ที่สูญเสีย และทดสอบซ้ำภายใต้โหลดเชิงกลจริง",
+    ])
+
+    doc.add(h_sec("อ้างอิง"))
+    refs([REF22["manual"], REF22["lec11"], REF22["oriental"], REF22["ti_an"], REF22["repo_course"]])
+
+
+# =============================================================================================
+# UNIFIED APPENDIX A SUBSECTION: ก.2 STEPPER MOTOR CONTROL ARCHITECTURE (R14)
+# =============================================================================================
+def build_lab22_app_a(doc, S, lab2_root):
+    sim_png = os.path.join(lab2_root, "stepper_data", "report_final", "Simulink_MotorXploer_Stepper.png")
+
+    def fig(key, path, title, width_in=6.4):
+        label = doc.figure(path, title, width_in=width_in)
+        assert label == FIG22[key], (key, label, FIG22[key])
+
+    def tab(key, title, headers, rows, widths, aligns=None, sz=28):
+        label = doc.table(title, headers, rows, widths, aligns, sz=sz)
+        assert label == TAB22[key], (key, label, TAB22[key])
+
+    doc.add(h_exp("ก.2 ระบบควบคุม Stepper Motor (Lab 2.2)"))
+    doc.add(body(
+        f"โมเดลหลัก MotorXploer_Stepper.slx ({FIG22['sim_step']}) พัฒนาต่อจาก MotorXploer.slx โดยใช้โครงสร้างเดียวกับ Lab 2.1 "
+        "(Fixed-step Discrete ที่ T_{s} = 1 ms, Simulation Pacing 1:1 และสื่อสาร UART 2,000,000 bps 8N1 ผ่านบล็อก Waijung Host Serial กับเฟิร์มแวร์ motorxplorer.bin บน NUCLEO-G474RE) "
+        "และเพิ่มบล็อก Experiment Scheduler ซึ่งสร้างคำสั่งความถี่ STEP (ชนิด single) และคำสั่ง M0, M1, M2, DIR, EN (ชนิด int16) ตามตารางเวลาของแต่ละการทดลอง "
+        "แล้วส่งต่อไปยังส่วนส่งข้อมูลผ่าน Goto/From Tag "
+        f"การเชื่อมต่อขาฮาร์ดแวร์สรุปใน{TAB22['pins_step']} และตารางเวลาของ Exp Mode 0 – 5 สรุปใน{TAB22['exp_step']}"
+    ))
+    fig("sim_step", sim_png,
+        "ผังบล็อก Simulink ของโมเดล MotorXploer_Stepper.slx: Experiment Scheduler (ซ้ายล่าง) ส่วนรับ-ส่งข้อมูลกับ NUCLEO-G474RE (กลาง) การแปลงค่า PA1 และส่วนคำนวณความเร็วกับ N_{lost} (ขวา)", 6.4)
+    tab("pins_step", "การเชื่อมต่อขาสัญญาณระหว่าง NUCLEO-G474RE กับ DRV8825, AMT103-V และพอร์ตอนุกรมสำหรับ Lab 2.2",
+        ["อุปกรณ์", "ขาอุปกรณ์", "ขา STM32G474RE", "หน้าที่และชนิดข้อมูลใน Simulink"],
+        [
+            ["DRV8825", "STEP", "PC8 (TIM20 CH3)", "พัลส์ความถี่ขับ Stepper Frequency (single, 0 – 20,000 Hz)"],
+            ["DRV8825", "M0, M1, M2", "PB15, PB14, PB13", "เลือกโหมด Full ถึง 1/32 Step ตามตารางที่ 4 (int16)"],
+            ["DRV8825", "DIR / EN", "PB2 / PB1", "ทิศทางการหมุน (0/1) และเปิด-ปิดขับ Active-low: 0 = ขับ, 1 = ปิด (int16)"],
+            ["AMT103-V", "A, B (5V, GND)", "PA7, PA6 (3V3, GND)", "Encoder Quadrature ×4 (TIM3, 8,192 CPR) → Motor Angular Velocity (rad/s, single)"],
+            ["WCS1700", "OUT", "PA1 (ADC1 IN2)", "ต่อเฉพาะเส้นทางกระแสของ DC Motor เท่านั้น (ไม่ใช่วัดกระแสเฟส Stepper)"],
+            ["ST-Link VCP", "UART TX/RX", "PA2, PA3", "ไบนารี 2,000,000 bps (8N1), คาบสุ่ม 1 ms, ส่งคืน f_{echo} และ ω"],
+        ],
+        [1500, 1750, 2150, 4346],
+        ["center", "center", "center", "left"],
+    )
+    tab("exp_step", "สรุป Exp Mode 0 – 5 ของ Experiment Scheduler ในชุดโมเดล Lab 2.2 (ทุกโหมดมี StopFcn ส่ง EN = 1 ซ้ำ 3 ครั้ง)",
+        ["Exp Mode", "หัวข้อ / ไฟล์โมเดล", "ตารางเวลาและหลักการทำงาน"],
+        [
+            ["0", "Manual / R14_Control_PerMode.slx", "ส่งความถี่ โหมด M0–M2 ทิศทาง และ EN ด้วยมือ (ค่าเริ่มต้น EN = 1 เพื่อความปลอดภัย)"],
+            ["1", "R0_Baseline_Calibration.slx", "ปิดขับ EN = 1, f = 0 Hz นาน 5 s (ช่วง Steady State 0.5 – 5.0 s) เพื่อบันทึกค่า Baseline PA1, PA0 และ ω"],
+            ["2", "R3_DriveModes_RealOp.slx", "วนครบ 6 โหมดที่ 400 Hz โหมดละ 4 s พัก EN = 1 นาน 2 s (ช่วง Steady State 1.2 – 3.9 s)"],
+            ["3", "R4_R5_FreqVsSpeed.slx", "ขั้นบันได 200 – 1,600 Hz ขั้นละ 200 Hz ระดับละ 4 s เปลี่ยนระดับด้วย Ramp (ช่วง Steady State 1.5 – 3.9 s)"],
+            ["4", "R6_LossStep_PullIn.slx", "Step Input จากหยุดนิ่ง 10 ระดับ (200 – 2,400 Hz) ขับ 2.5 s พัก EN = 1 นาน 1.5 s รีเซ็ต N_{lost}"],
+            ["5", "R8_Accel_PullOut.slx", "คงที่ 200 Hz นาน 0.5 s แล้วเร่งเชิงเส้น 200 + a·t ถึง 8,000 Hz คงไว้ 1 s แล้ว EN = 1"],
+        ],
+        [1100, 2850, 5796],
+        ["center", "left", "left"],
+    )
+    doc.add(body(
+        f"หลักการควบคุมในแต่ละโหมดการขับมีขั้นตอนเดียวกัน Experiment Scheduler ตั้งค่า M0, M1, M2 ตาม{TAB22['drv_truth']} เพื่อเลือกโหมด (Full ถึง 1/32 Step) "
+        "และตั้งความถี่ STEP ตามตารางเวลาของการทดลอง เฟิร์มแวร์สร้างพัลส์ความถี่นั้นที่ขา PC8 ด้วย TIM20 ตามความสัมพันธ์ f = 170 MHz/((PSC + 1)(ARR + 1)) "
+        "เมื่อ DRV8825 ได้รับ Rising Edge ของพัลส์แต่ละครั้ง วงจร Indexer ภายในจะเลื่อนไปยังค่าถัดไปในตารางกระแสของโหมดที่เลือก 1 Microstep "
+        "แล้ววงจร Current Chopping จะควบคุมกระแสของแต่ละเฟสให้เท่ากับค่าในตารางนั้น โดยกระแสสูงสุดถูกจำกัดด้วย Current Limit (I_{max} = V_{ref}/(5 R_{sense})) "
+        "ดังนั้นการเปลี่ยนโหมดในโปรแกรมจึงเปลี่ยนเพียงขนาด Step ต่อพัลส์ ความเร็วรอบจึงลดลง M เท่าที่ความถี่เดียวกัน ส่วน DIR กำหนดทิศการหมุน และ EN = 1 ปิดสะพานขับทั้งหมด "
+        f"ในโมเดล บล็อก Stepper Kinematics & Loss Step คำนวณความเร็วทางทฤษฎี ความเร็วที่วัดได้ สัญญาณ LPF 10 Hz และ N_{{lost}} ตามสมการที่ {EQ22['lost_steps']} "
+        f"โดยรีเซ็ต Integrator ทุกครั้งที่ EN = 1 (ส่วนคำนวณความเร็วใน{FIG22['sim_step']} ยังผ่านบล็อกค่าสัมบูรณ์ |u| ของโมเดลเดิม) "
+        "ดังนั้นสคริปต์วิเคราะห์จึงนำข้อมูลดิบ 1 kHz ของทุกการบันทึกมาคำนวณ Signed Speed ใหม่ ตัวเลขทั้งหมดในรายงานมาจากการคำนวณนี้ และ"
+        "ตัดสินการเกิด Loss Step ของ R6 และหาจุดเริ่มเกิด Loss Step พร้อมจำแนกสาเหตุของ R8 ตามเกณฑ์ในขั้นตอนการดำเนินงานของการทดลองที่ 2"
+    ))
+    doc.add(body(
+        "เมื่อการจำลองสิ้นสุดหรือถูกกดหยุด Callback ชื่อ StopFcn จะส่งเฟรมคำสั่ง Stepper Freq = 0 Hz, M0 = M1 = M2 = 0 และ EN = 1 ซ้ำ 3 ครั้ง "
+        f"เพื่อตัดกระแสขับทันทีและป้องกันความร้อนสะสมที่มอเตอร์และ DRV8825 ชุดสคริปต์อัตโนมัติและวิเคราะห์ข้อมูลสรุปใน{TAB22['code_step']}"
+    ))
+    tab("code_step", "โปรแกรมควบคุมการทดลอง วิเคราะห์ข้อมูล และสร้างรายงานของ Lab 2.2 (โฟลเดอร์หลักและ tools/)",
+        ["ไฟล์", "หน้าที่"],
+        [
+            ["tools/build_stepper_suite.m", "สร้างชุดโมเดล Simulink ทั้ง 7 ไฟล์จาก MotorXploer.slx พร้อม Scheduler, LPF 10 Hz และ StopFcn"],
+            ["run_stepper_labs.m", "รันการทดลองอัตโนมัติครบ 86 รอบ (R0, R3, R4/R5, R6, R8) และบันทึก .mat + CSV ดิบ 1 kHz"],
+            ["tools/reanalyze_stepper_b08.py", "ประมวลผลข้อมูลดิบ 1 kHz เป็น Signed Speed กรอง Butterworth 10 Hz คำนวณ FFT 0 – 500 Hz หาจุดที่เกิด Loss Step และจำแนกสาเหตุใน R8 แล้วบันทึกผลเป็น JSON/CSV"],
+            ["tools/plot_stepper_b08_figures.py, tools/lab22_diagrams.py",
+             f"สร้างกราฟผลการทดลอง ({FIG22['r3_fft']}, {FIG22['r45_freq'].split()[-1]}, {FIG22['r6_pullin'].split()[-1]} – {FIG22['r8_accel'].split()[-1]} และ {FIG22['diag_step'].split()[-1]}) "
+             f"และแผนภาพ ({FIG22['arch']}, {FIG22['modes_ex'].split()[-1]} และ {FIG22['ts_curve'].split()[-1]}) ในสไตล์เดียวกับ Lab 2.1 (กว้าง 17 cm, 300 dpi)"],
+            ["tools/lab22_section.py, tools/build_lab2_report_B08.py", "ประกอบเนื้อหา Lab 2.1 และ Lab 2.2 เป็นรายงานกลุ่ม B08 ฉบับรวม พร้อมจัดตำแหน่งรูปและตารางอัตโนมัติ"],
+        ],
+        [3500, 6246],
+        ["left", "left"],
+    )
+
+
+# =============================================================================================
+# UNIFIED APPENDIX B SUBSECTION: ข.2 STEPPER DATA SANITY CHECKS, DIAGNOSTICS & FULL 48-ROW TABLE
+# =============================================================================================
+def build_lab22_app_b(doc, S, lab2_root):
+    fig_dir = os.path.join(lab2_root, "stepper_data", "report_b08", "figures")
+
+    def fig(key, filename, title, width_in=5.8):
+        path = os.path.join(fig_dir, filename)
+        label = doc.figure(path, title, width_in=width_in)
+        assert label == FIG22[key], (key, label, FIG22[key])
+
+    def tab(key, title, headers, rows, widths, aligns=None, sz=28):
+        label = doc.table(title, headers, rows, widths, aligns, sz=sz)
+        assert label == TAB22[key], (key, label, TAB22[key])
+
+    r0 = S["R0"]
+    pa1_p = r0["pa1_dc_path_proof"]
+    r3 = S["R3"]
+    r45_cells = S["R4_R5"]["cells"]
+    full_400 = _r45_cell(S, 1, 400)
+    half_200 = _r45_cell(S, 2, 200)
+    qtr_600 = _r45_cell(S, 4, 600)
+    r3_32 = _r3_by_mode(S, 32)
+    r8 = S["R8"]
+    psc_diag = r8["half_step_psc_diagnostic"]
+    psc_sd_min = min(d["PSC1to0_2585_2660Hz_SD_RPM"] for d in psc_diag)
+    psc_sd_max = max(d["PSC1to0_2585_2660Hz_SD_RPM"] for d in psc_diag)
+    calm_sd_min = min(d["SameShaftRPM_5200Hz_780RPM_SD_RPM"] for d in psc_diag)
+    calm_sd_max = max(d["SameShaftRPM_5200Hz_780RPM_SD_RPM"] for d in psc_diag)
+    lpf_spec = S["metadata"]["lpf_spec"]
+
+    doc.add(h_exp("ข.2 การตรวจสอบความสมเหตุสมผลของข้อมูลและข้อมูลเพิ่มเติมของ Stepper Motor (Lab 2.2)"))
+    doc.add(body(
+        f"ผลการตรวจสอบความถูกต้องของข้อมูลดิบ 1 kHz ทั้ง 86 การบันทึกใน Lab 2.2 แสดงใน{TAB22['check_step']} และ{FIG22['diag_step']} "
+        f"โดยใช้ตัวกรอง Butterworth อันดับ 2 ที่ f_{{c}} = 10 Hz (T_{{s}} = 1 ms) สัมประสิทธิ์ b = [{f(lpf_spec['b'][0], 6)}, {f(lpf_spec['b'][1], 6)}, {f(lpf_spec['b'][2], 6)}] "
+        f"และ a = [1, {f(lpf_spec['a'][1], 4)}, {f(lpf_spec['a'][2], 4)}] ซึ่งให้ผลตรงกับบล็อก Simulink โดยต่างกันไม่เกิน {r3['lpf_verify_max_abs_diff_vs_simulink']:.2e} RPM "
+        f"ส่วนข้อมูลผลการกวาดความถี่ครบทั้ง 48 เงื่อนไข (6 โหมด × 8 ความถี่) แสดงใน{TAB22['r45_full48']}"
+    ))
+    tab("check_step", "การตรวจสอบความสมเหตุสมผลของข้อมูลและการวินิจฉัยฮาร์ดแวร์-เฟิร์มแวร์ใน Lab 2.2 (86 การบันทึก)",
+        ["รายการ", "วิธีตรวจสอบ", "ผลที่ตรวจพบ"],
+        [
+            ["ค่า Baseline (EN = 1)", f"บันทึกขณะหยุดนิ่ง 0.5 – 5.0 s (N = {thousands(r0['n_samples'])})",
+             f"PA1 = {f(r0['pa1_zero_counts'], 2)} ± {f(r0['pa1_sd_counts'], 2)} counts, PA0 = {f(r0['pa0_zero_counts'], 2)} ± {f(r0['pa0_sd_counts'], 2)} counts, ω = 0.0000 rad/s"],
+            ["สเกล Encoder และความสอดคล้องกับ Lab 2.1", "ตรวจ Quantization Step ของ ω และเทียบ Full Step 400 Hz กับตารางที่ ข.1 ของ Lab 2.1",
+             f"ขั้นต่ำ {f(r3['encoder_quantum_rad_s'], 5)} rad/s ({f(r3['encoder_quantum_rpm_at_1khz'], 4)} RPM/count → {f(r3['encoder_cpr_inferred'], 2)} CPR) "
+             f"และ R4/R5 Full 400 Hz ได้ {f(full_400['sync_mean_rpm'], 3)} ± {f(full_400['sync_trial_sd_rpm'], 3)} RPM ตรงกับ Lab 2.1"],
+            ["การแก้ Bias จาก |ω| เป็น Signed ω", "เปรียบเทียบความเร็วจากค่าสัมบูรณ์ |ω| ในโมเดลกับ Signed ω จากข้อมูลดิบชุดเดียวกัน",
+             f"ขจัด Bias ด้านบวกที่ Half 200 Hz (+{f(half_200['old_abs_error_pct'], 1)}% → {fsign(half_200['sync_error_pct'], 3)}%), 1/4 ที่ 600 Hz (+{f(qtr_600['old_abs_error_pct'], 1)}% → {fsign(qtr_600['sync_error_pct'], 3)}%) "
+             f"และ 1/32 ที่ 400 Hz (+{f(r3_32['old_abs_error_pct'], 1)}% → {fsign(r3_32['signed_raw_error_pct'], 3)}%); รูปที่ ข.9(a)"],
+            ["การยืนยันวงจรกระแส PA1", "เทียบค่า PA1 ขณะเปิดขับ (EN = 0) กับขณะปิดขับ (EN = 1) ภายในการบันทึกเดียวกัน ครบ 85 การบันทึก",
+             f"ผลต่างเฉลี่ย {fsign(pa1_p['within_run_delta_clean_mean_counts'], 2)} counts ({fsign(pa1_p['within_run_delta_all_samples_mean_counts'], 2)} counts เมื่อรวมตัวอย่างแรกที่ t = 0 ซึ่งยังไม่ได้รับข้อมูลจาก UART) "
+             f"และ Drift ของค่าศูนย์ {f(pa1_p['idle_pa1_drift_counts'], 1)} counts ({f(pa1_p['idle_pa1_drift_equiv_a'], 2)} A) ซึ่งไม่เปลี่ยนตามการเปิด-ปิดขับ → PA1 อยู่บนวงจร DC Motor เท่านั้น; รูปที่ ข.9(c)"],
+            ["ความถูกต้องของ LPF 10 Hz", "จำลอง Causal Butterworth 10 Hz จากสัญญาณดิบเทียบกับสัญญาณ LPF จาก Simulink",
+             f"ผลต่างสูงสุด {r3['lpf_verify_max_abs_diff_vs_simulink']:.2e} RPM (ตรงกันเชิงตัวเลขทุกตัวอย่าง)"],
+            ["Glitch จากการเปลี่ยนค่า PSC ของ TIM20 ที่ 2,594 Hz", "เทียบความผันผวนของ Half Step ที่ f_{echo} ≈ 2,594 Hz (390 RPM) กับที่ความเร็วเพลา 780 RPM (5,200 Hz)",
+             f"SD เพิ่มเป็น {f(psc_sd_min, 1)} – {f(psc_sd_max, 1)} RPM ที่ 2,594 Hz (170 MHz/65,536) แต่นิ่งกว่ามาก ({f(calm_sd_min, 1)} – {f(calm_sd_max, 1)} RPM) ที่ 5,200 Hz → สอดคล้องกับ Glitch จากการเปลี่ยนค่า Prescaler ของเฟิร์มแวร์; รูปที่ ข.9(b)"],
+        ],
+        [2000, 3400, 4346],
+        ["left", "left", "left"],
+    )
+    fig("diag_step", "Fig_S6_AppB_Diagnostics.png",
+        "การวินิจฉัยความถูกต้องของข้อมูล Lab 2.2 (a) การขจัด Bias ของ |ω| ด้วย Signed Speed (b) Glitch จากการเปลี่ยนค่า Prescaler ของ TIM20 (PSC 1 → 0) ที่ 2,594 Hz ใน Half Step (1,000 Hz/s ครั้งที่ 2) "
+        "เทียบกับความนิ่งที่ 5,200 Hz (780 RPM) และ (c) การติดตามค่า PA1 ตลอดทั้ง 86 การบันทึก ซึ่งยืนยันว่าไม่ได้วัดกระแสเฟส Stepper", 5.8)
+
+    full_rows = []
+    for c in r45_cells:
+        dec_th = 3 if c["microstep_M"] == 32 and c["theory_rpm"] % 1 != 0 else (2 if c["theory_rpm"] % 1 != 0 else 1)
+        note_sync = f"Sync {c['n_sync']}/5" if c["n_stall"] == 0 else f"Sync {c['n_sync']}/5, Stall {c['n_stall']}/5"
+        full_rows.append([
+            c["mode"],
+            thousands(c["freq_hz"]),
+            f(c["theory_rpm"], dec_th),
+            f"{f(c['sync_mean_rpm'], 3)} ± {f(c['sync_trial_sd_rpm'], 3)}",
+            fsign(c["sync_error_pct"], 3),
+            f(c["sync_ripple_sd_rpm"], 2),
+            f(c["sync_lpf_ripple_sd_rpm"], 2),
+            note_sync,
+        ])
+    doc.tab_n += 1
+    lbl48 = f"ตารางที่ {doc.prefix}{doc.tab_n}"
+    assert lbl48 == TAB22["r45_full48"], (lbl48, TAB22["r45_full48"])
+    tbl_xml = _make_multipage_table(
+        ["โหมด", "f_{step}\n(Hz)", "ทฤษฎี\n(RPM)", "Signed Mean ± SD\n(RPM, Sync)", "คลาด (%)", "Raw SD\n(RPM)", "LPF SD\n(RPM)", "สถานะ"],
+        full_rows,
+        [1050, 800, 950, 2150, 1050, 1100, 1100, 1546],
+        ["left", "center", "center", "center", "center", "center", "center", "center"],
+        sz=28,
+    )
+    doc.add(Head(
+        tbl_xml
+        + caption_xml(
+            lbl48,
+            "ผลการทดลองความสัมพันธ์ระหว่างความถี่กับความเร็วรอบครบทั้ง 48 เงื่อนไข (6 โหมด × 8 ความถี่, n = 5, Signed Speed เฉพาะครั้งที่ไม่เกิด Loss Step ประกอบการทดลองที่ 1)",
+            before=40, after=100,
+        )
+    ))
+
+
+def lab22_cover_objectives():
+    return [
+        "เพื่อศึกษาหลักการทำงานและประเภทของ Stepper Motor (VR, PM และ Hybrid) และโหมดการขับผ่าน DRV8825 วิเคราะห์ความสัมพันธ์ระหว่างความถี่กับความเร็วรอบ เปรียบเทียบข้อดีและข้อเสียของแต่ละโหมด และการลด Ripple ด้วย Microstepping และ Low-Pass Filter",
+        "เพื่อวิเคราะห์ปรากฏการณ์ Loss Step วัดความถี่ Pull-in จากหยุดนิ่ง และศึกษาผลของอัตราเร่งเชิงเส้นต่อความถี่ที่เกิด Loss Step",
+    ]
