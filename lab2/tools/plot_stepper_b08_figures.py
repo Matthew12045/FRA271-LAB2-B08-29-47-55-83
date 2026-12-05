@@ -237,7 +237,9 @@ def top_of_axes(h_cm: float, header_pt: float = HEADER_PT, margin_pt: float = 2.
 # ---------------------------------------------------------------------------
 # Fig S1: Frequency vs Speed + Signed Ripple SD Heatmap
 # ---------------------------------------------------------------------------
-def make_fig_s1(R: dict[str, Any]) -> Path:
+def make_fig_s1(R: dict[str, Any], show_stalled: bool = True,
+                filename: str = "Fig_S1_R4R5_FreqVsSpeed.png") -> Path:
+    """show_stalled=False leaves the Full-step stalled runs out of panel (a) (report version, 5 Dec 2026)."""
     h_cm = 8.8
     fig = new_fig(h_cm)
     top = top_of_axes(h_cm)
@@ -267,15 +269,16 @@ def make_fig_s1(R: dict[str, Any]) -> Path:
         )
 
     # Full-step runs that stalled at 600 Hz: lab_style.m open markers
-    stall_cells = [c for c in cells if c["drive_mode"] == 1 and c["n_stall"] > 0]
-    stall_fx = np.array([c["freq_hz"] for c in stall_cells], dtype=float)
-    stall_y = np.array([c["stall_mean_rpm"] for c in stall_cells], dtype=float)
-    ax1.plot(stall_fx, stall_y, linestyle=":", color=RED, linewidth=0.95, zorder=3)
-    ax1.plot(
-        stall_fx, stall_y, linestyle="none", marker="o",
-        markersize=4.3, markerfacecolor="#ffffff", markeredgecolor=RED, markeredgewidth=1.2,
-        zorder=5, label="Full, stalled runs",
-    )
+    if show_stalled:
+        stall_cells = [c for c in cells if c["drive_mode"] == 1 and c["n_stall"] > 0]
+        stall_fx = np.array([c["freq_hz"] for c in stall_cells], dtype=float)
+        stall_y = np.array([c["stall_mean_rpm"] for c in stall_cells], dtype=float)
+        ax1.plot(stall_fx, stall_y, linestyle=":", color=RED, linewidth=0.95, zorder=3)
+        ax1.plot(
+            stall_fx, stall_y, linestyle="none", marker="o",
+            markersize=4.3, markerfacecolor="#ffffff", markeredgecolor=RED, markeredgewidth=1.2,
+            zorder=5, label="Full, stalled runs",
+        )
 
     ax1.set_xlim(120, 1680)
     ax1.set_ylim(-25, 515)
@@ -330,7 +333,7 @@ def make_fig_s1(R: dict[str, Any]) -> Path:
     cb.ax.tick_params(labelsize=FS_TICK, direction="out", length=2.5, width=0.6, colors=INK2, pad=2)
     cb.set_label("Ripple SD (RPM)", fontsize=FS_LABEL, color=INK2, labelpad=3)
 
-    return save_exact(fig, "Fig_S1_R4R5_FreqVsSpeed.png")
+    return save_exact(fig, filename)
 
 
 # ---------------------------------------------------------------------------

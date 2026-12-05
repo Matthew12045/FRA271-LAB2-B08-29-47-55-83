@@ -23,7 +23,8 @@ function out = requirement_figures(figDirIn, part)
 %     F15  sign-magnitude and locked anti-phase: dead band and ripple      C15
 %     F16  FFT of the speed at each PWM frequency, logarithmic frequency axis (F16b: logarithmic amplitude too;
 %          F16c: PWM line against PWM frequency, measured filter gain)     C16 C18
-%     F17  low-pass filter for the speed: Bode plot                        C17 C18
+%     F17  low-pass filter for the speed: Bode plot (designed response only; the gain measured
+%          on the filter output the model logged goes to res.measured, for the text)  C17 C18
 %     F18  low-pass filter: speed before and after, time and spectrum      C18
 %     F19  repeatability inside each set (SD between the five cycles)      C19
 %     F20  repeatability between the data sets of round 2                  C19
@@ -63,7 +64,7 @@ if nargin >= 2 && strcmp(part, 'fftEach')          % only the one-graph-per-PWM-
 end
 
 % Step tables of both rounds, from round2_figures (cache in Figures/round2/noload_bipolar).
-if nargin >= 2 && strcmp(part, 'F04')              % F04 alone: read the cached step tables, so no other figure is redrawn
+if nargin >= 2 && any(strcmp(part, {'F04', 'F17'}))   % F04 or F17 alone: read the cached step tables, so no other figure is redrawn
     C = load(fullfile(here, '..', 'Figures', 'round2', 'noload_bipolar', 'round2_tables.mat'), 'D'); D = C.D;
 else
     r2 = round2_figures();
@@ -77,6 +78,13 @@ cfg.stallInfo = stallInfo;
 if nargin >= 2 && strcmp(part, 'F04')              % only the characteristic chart at 12 V
     [out.files{1}, out.results] = figCharacteristic(S2, T, cfg);
     fprintf('  %s\n', out.files{:}); disp(out.results.chart);
+    return
+end
+if nargin >= 2 && strcmp(part, 'F17')              % only the Bode plot with the measured gain points
+    dirs.nl2 = data_session_dir('Noload_Reverse', '2026-11-21', 2);
+    dirs.sm2 = data_session_dir('Bipolar', '2026-11-21', 2);
+    [out.files{1}, out.results] = figBode(G2, cfg, dirs);
+    fprintf('  %s\n', out.files{:}); disp(out.results.measured);
     return
 end
 dirs.nl2  = data_session_dir('Noload_Reverse', '2026-11-21', 2);
@@ -103,7 +111,7 @@ files{end + 1} = figModeGrid(sm2, lap2, cfg, 'currentRipple', 'Current ripple, S
     'Current ripple against duty in the two drive modes (SD of the 1 kHz samples)', 'F14_sm_vs_lap_current_ripple');
 files{end + 1} = figModeSummary(sm2, lap2, cfg);
 [f16, res.fft] = figSpectra(dirs, cfg); files = [files f16];
-[files{end + 1}, res.filter] = figBode(G2, cfg);
+[files{end + 1}, res.filter] = figBode(G2, cfg, dirs);
 [files{end + 1}, res.filterEffect] = figFilterEffect(dirs, cfg);
 files{end + 1} = figRepeatability(sm2, lap2, cfg);
 [files{end + 1}, res.dataSets] = figDataSets(G2, sm2, cfg);
@@ -1010,8 +1018,9 @@ if m ~= nfft                                   % longer record: put it on the co
 end
 end
 
-function [file, res] = figBode(G, cfg)
+function [file, res] = figBode(G, cfg, dirs)
 st = cfg.st; P = st.P;
+M = measuredFilterGain(dirs, cfg);
 f = logspace(-1, log10(0.98 * cfg.fs / 2), 800)';
 [b2, a2] = butter(cfg.order, cfg.fc / (cfg.fs / 2));
 [b1, a1] = butter(1, cfg.fc / (cfg.fs / 2));
@@ -1044,6 +1053,51 @@ xlim(ax, [0.1 cfg.fs / 2]); ylim(ax, [-190 10]); yticks(ax, -180:45:0); xlabel(a
 st.title(ax, '(b) Phase', sprintf('The price is delay: -90 deg at the cut-off for order %d, about %.0f ms for slow changes of speed', cfg.order, delay));
 file = st.save(fig, cfg.figDir, 'F17_lowpass_filter_bode');
 res.dB50 = 20 * log10(abs(q(1))); res.dB100 = 20 * log10(abs(q(2))); res.delayMs = delay; res.shaftHz = shaft;
+res.measured = M;
+end
+
+function M = measuredFilterGain(dirs, cfg)
+% Gain of the filter as it ran in the Simulink model during the recordings: amplitude of the logged
+% "Filtered speed" over the amplitude of the raw speed, both at the PWM frequency. Each amplitude is a
+% least-squares fit of one sine at the PWM frequency to a settled step (duty 30, 50 and 70 %, whole PWM
+% periods, every run of the set). The PWM ripple of the raw speed is the test signal, so only PWM
+% frequencies below the Nyquist frequency (500 Hz) can be measured.
+sets = {dirs.sm2, 'Bipolar_%dHz_%d.mat', [5 10 50 200]; dirs.nl2, 'Noload_%dHz_steps-5to-100_%d.mat', [100 200]};
+[b, a] = butter(cfg.order, cfg.fc / (cfg.fs / 2));
+fHz = []; g = [];
+for s = 1:size(sets, 1)
+    for f0 = sets{s, 3}
+        per = cfg.fs / f0;                                   % samples in one PWM period (a whole number here)
+        for run = 1:5
+            file = fullfile(sets{s, 1}, sprintf(sets{s, 2}, f0, run));
+            if ~exist(file, 'file'), continue, end
+            r = loadRun(file, 1);
+            if isempty(r.speedF), continue, end
+            for duty = [30 50 70]
+                win = find(r.steady & abs(round(r.duty)) == duty);
+                if isempty(win), continue, end
+                edge = [0; find(diff(win) > 1); numel(win)];
+                for k = 1:numel(edge) - 1                    % each settled stretch of this duty
+                    idx = win(edge(k) + 1:edge(k + 1));
+                    n = floor(numel(idx) / per) * per;
+                    if n < 5 * per || n < 400, continue, end
+                    idx = idx(1:n); t = (0:n - 1)' / cfg.fs;
+                    X = [cos(2 * pi * f0 * t), sin(2 * pi * f0 * t), ones(n, 1)];
+                    cRaw = X \ r.speed(idx); cFil = X \ r.speedF(idx);
+                    fHz(end + 1, 1) = f0; g(end + 1, 1) = 20 * log10(hypot(cFil(1), cFil(2)) / hypot(cRaw(1), cRaw(2))); %#ok<AGROW>
+                end
+            end
+        end
+    end
+end
+[grp, freqHz] = findgroups(fHz);
+M = table(freqHz);
+M.n = splitapply(@numel, g, grp);
+M.gainDb = splitapply(@mean, g, grp);
+M.minDb = splitapply(@min, g, grp); M.maxDb = splitapply(@max, g, grp);
+d = 20 * log10(abs(freqz(b, a, [freqHz; 1], cfg.fs)));        % the extra 1 Hz keeps freqz from reading one value as a count
+M.designDb = d(1:end - 1);
+M.diffDb = M.gainDb - M.designDb;
 end
 
 function [file, res] = figFilterEffect(dirs, cfg)

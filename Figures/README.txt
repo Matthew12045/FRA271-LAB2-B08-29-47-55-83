@@ -2,7 +2,7 @@ Figures of Lab 2.1 (DC motor), by recording round
 
 lab21_report/       The figures in the report Lab2_1_DC_Motor_Report_B16 and lab21_results.json
                     (every number in the report text). Round 2 recordings plus the 18 Nov stall set.
-                    Plots made by Scripts/lab21_report_data.m; the diagrams (D1-D3) were drawn separately.
+                    Made by Scripts/lab21_report_data.m and report generation scripts/lab21_diagrams.py.
 
 round1/             Recordings of 17-20 Nov (Data/Round1)
   noload_stall/         no-load sweeps and stall set, first report figures (report_figures.m)

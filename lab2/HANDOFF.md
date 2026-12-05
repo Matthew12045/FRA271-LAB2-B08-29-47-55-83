@@ -11,7 +11,7 @@ Board: NUCLEO-G474RE + DRV8825 + AMT103-V encoder, MotorXplorer firmware (`motor
 | Automated runner / analyzer / interactive launcher | Done (`checkcode` clean; per-mode R6/R8, speed+lost-steps R6 stall rule, R3 LPF metrics, per-trial long CSVs) |
 | Hardware data, 3 trials (all labs) + LPF/fixed-R8 runs | Collected in `stepper_data/` |
 | **Hardware data, 5 trials (all labs, Full+Half for R6/R8)** | **Done** — 86/86 runs collected and analyzed in `stepper_data/final_5trials/` |
-| Thai report | **Done** (`Lab2_2_Stepper_Motor_Report.docx` from the 5-trial data; `Lab2_2_Stepper_Motor_Report_Draft.docx` preserved) |
+| Thai report | **Done** (`Lab2_2_Stepper_Motor_Report.docx` built from 5-trial data via `tools/build_report_final.py`; `Lab2_2_Stepper_Motor_Report_Draft.docx` preserved) |
 
 ## Files
 
@@ -35,6 +35,8 @@ Board: NUCLEO-G474RE + DRV8825 + AMT103-V encoder, MotorXplorer firmware (`motor
 | `build_stepper_suite.m` | Regenerates the 7 `.slx` from the TA `MotorXploer.slx` (needs the TA repo cloned into the repo root). `build_stepper_suite()` overwrites the repo models; pass a folder to build elsewhere |
 | `verify_stepper_suite.m` | Compile checks on all 7 models (clearing `StopFcn` in memory for zero serial I/O) + harness sims (serial blocks commented out) T0a–T5 + synthetic-data test of the analyzer T6. `verify_stepper_suite(folder)` |
 | `make_report_figures.m` | Dynamic 300-dpi report figures (`Fig1`–`Fig6`) + `Raw_vs_LPF_R3_metrics.csv` into `<dataDir>/report_final` (and `stepper_data/report_final`) |
+| `build_report_final.py` | Builds the final Thai report `Lab2_2_Stepper_Motor_Report.docx` dynamically from `<dataDir>/tables/*.csv` and `<dataDir>/report_final/*.png` (Python 3, stdlib only) |
+| `build_report_draft.py` | Builds the initial Thai draft `.docx` from `Report+Format.docx` (Python 3, stdlib only) |
 | `progress_dashboard.ts` | Live progress page: `bun tools/progress_dashboard.ts stepper_data/<run> [matlab.log] [port]` → `http://127.0.0.1:8765` (reads `queue.json`, a run counts as done when its `.mat` exists) |
 
 Model internals: clock-driven MATLAB Function `Experiment Scheduler` → TA Output area via Goto/From; `Stepper Kinematics & Loss Step` computes `rpm_theory`, `rpm_meas` (raw), `rpm_meas_lpf` (2nd-order 10 Hz Butterworth, Ts = 1 ms), `lost_steps` (integrators reset while `EN = 1`). `StopFcn` sends `Stepper Freq = 0, EN = 1` on stop.
@@ -60,9 +62,12 @@ run_stepper_labs({'R0','R3','R4_R5','R6','R8'}, 'Port','COM5', ...
     'Accels',[4000 2000 1000 500], 'MaxFreq',8000, 'Cooldown',3, ...
     'OutDir','stepper_data/final_5trials', 'AutoAnalyze',true);
 
-% Regenerate analysis tables and 300-dpi report figures offline:
+% Regenerate analysis tables, 300-dpi report figures, and final .docx report offline:
 analyze_stepper_labs('stepper_data/final_5trials');
 run('tools/make_report_figures.m');      % or make_report_figures('stepper_data/final_5trials')
+```
+```bash
+python3 tools/build_report_final.py stepper_data/final_5trials
 ```
 
 Before powering: `5V_SEL = E5V`, step-down outputs 3.3 V, DRV8825 current limit set, shaft clear. Keep `EN = 1` when idle (driver off, prevents heating); the models default to it and `StopFcn` re-sends it. If the board streams frames but echoes 0 for commands, press Reset (B2). The runner refuses `<auto>` / `debug-console` ports.
@@ -176,23 +181,25 @@ To rebuild only this model: `build_stepper_suite(pwd, {'R6F_R8F_StartFromRest'})
 
 1. **86-run 5-trial hardware collection (`stepper_data/final_5trials`):** Done (`R0`, `R3`, `R4_R5`, `R6` Full+Half, `R8` Full+Half up to `8000 Hz`).
 2. **Analyzer & Verifier (`analyze_stepper_labs.m`, `tools/verify_stepper_suite.m`):** Done (per-mode R6/R8 grouping, backtracked R8 stall onset `f_echo`, R6 speed `< 85 %` + end-of-step lost steps `≥ 4` stall rule, R3 LPF summary columns, per-trial long CSVs `R4_R5_trials.csv` / `R6_pullin_trials.csv` / `R8_trials.csv`, and zero-serial-I/O `StopFcn` clearing during offline compile verification).
-3. **Final figures & Thai report (`tools/make_report_figures.m`, `Lab2_2_Stepper_Motor_Report.docx`):** Done (dynamic 5-trial `Fig1`–`Fig6` at 300 dpi, all 10 tables populated from `stepper_data/final_5trials/tables/*.csv`, Hypothesis 2 partial-support discussion, updated Appendices ก and ข, draft `.docx` preserved).
+3. **Final figures & Thai report (`tools/make_report_figures.m`, `tools/build_report_final.py`, `Lab2_2_Stepper_Motor_Report.docx`):** Done (dynamic 5-trial `Fig1`–`Fig6` at 300 dpi, all 10 tables populated from `stepper_data/final_5trials/tables/*.csv`, Hypothesis 2 partial-support discussion, updated Appendices ก and ข, draft `.docx` preserved).
 
 ## Caveats
 
 - 200 full steps/rev (1.8°) assumed — check the motor datasheet (`'StepsPerRev'` option).
 - `.slx` files are R2025b exports, tested only in R2026a.
 - Current gain 66.3185 counts/A is borrowed from the DC-motor board calibration.
+- `tools/build_report_draft.py` regenerates the initial **draft** report (`Lab2_2_Stepper_Motor_Report_Draft.docx`); use `tools/build_report_final.py` to build the final data-backed report (`Lab2_2_Stepper_Motor_Report.docx`).
 - The saved models carry the previous user's macOS port; regenerated models keep the TA reference port (`COM9`). Always pass `'Port'`.
 
 ## Lab 2.2 report rewrite, 27–28 Nov 2026
 
-The Lab 2.2 section of the combined report was rewritten around the 14 criteria of manual ตารางที่ 8.
+The Lab 2.2 section of the combined report (`report generation scripts/lab22_section.py`; the copy in `tools/` is kept in sync by hand) was rewritten around the 14 criteria of manual ตารางที่ 8.
 
 - **Experiment 2 now uses the 27 Nov start-from-rest runs.** Order in the body: jump from rest (R6F, รูปที่ 22), acceleration at fixed speed (R8F, ตารางที่ 8 and รูปที่ 23), then the 20 Nov gentle ramp (R8) for the top-speed limit (รูปที่ 24 time series, kept at the user's request, and รูปที่ 25).
 - **Figure scripts:** `tools/lab22_startfromrest_report.m` (JSON + รูปที่ 22, 23, ข.9, ข.10) and `tools/lab22_gentleramp_figure.m` (รูปที่ 25 + `lab22_gentleramp.json`). Axis choices the user asked for: jump figure has the jump acceleration (f / 1 ms, linear, in 10^5 Hz/s) on x and Hz on separate axis lines beside the rpm y axis; the acceleration figure has no Hz axes; the gentle-ramp figure has time on x in two panels (Full, Half), ramp rates fan out, each line stops at the marker where step was lost, and a third panel shows where step was lost against the ramp rate (F and H columns). A log x axis on the jump figure and traces that continued after the stall were tried and dropped (the user found them broken-looking).
 - **Moved to appendix ข.2 (not needed by a criterion):** the |ω| bias paragraph, PA1 current path, the 20 Nov step-input test (R6) and its table, the R8 cause classification and TIM20 glitch evidence, the J·α estimate, start-from-rest validity checks (echo, link, encoder sign, 20 Nov against 27 Nov), Half-step views and the ms time traces.
 - **New observation, cause unknown:** after losing step in the 20 Nov ramps the shaft kept turning 671–678 rpm below the commanded speed in 21 of 25 runs (Full: for 0.4–4.7 s, then stopped; Half: to the end of the 8000 Hz hold). The 2400 Hz step-input creep (58.6–60.4 rpm at 720 rpm commanded) fits the same offset.
-- **Page count:** body is 45 of 45 pages (Lab 2.1 23, Lab 2.2 16, Lab 2.3 6); there is no room left.
+- **Numbering is automatic now:** `set_lab22_labels()` numbers Lab 2.2 after Lab 2.1's real counts (called from `build_lab2_report_B08.py`).
+- **Page count:** the builder's estimate said 16 pages for Lab 2.2 where Word gave 17 until the results were reordered and pinned (`pin()` in Experiment 2). Always export through Word and count the real pages. Body is 45 of 45 pages (Lab 2.1 23, Lab 2.2 16, Lab 2.3 6); there is no room left.
 - **Lab 2.1 รูปที่ 6** is the motor characteristic chart in the Lecture 11 slide-20 style (`figCharacteristic` in `Scripts/requirement_figures.m`, copied from `fig20_performanceChart` in `Scripts/report_figures.m`), regenerated alone with `requirement_figures(fullfile('..','Figures','lab21_report'),'F04')`.
-- `B08.pdf` (submission copy) was replaced with the new report on 28 Nov; the 25 Nov version is kept as `Archive/older_loose_files_2026-11/B08_2026-11-25_previous_submission.pdf`.
+- `B08.pdf` (submission copy) was replaced with the new report on 28 Nov at the user's request; the 25 Nov version is kept as `Archive/B08_2026-11-25_previous_submission.pdf`. Later exports still need a third argument unless the user asks to replace it again.
