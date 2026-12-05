@@ -1,3 +1,0 @@
-Drive_Mode,Mode,Microstep_M,PullIn_Mean_Hz,PullIn_SD_Hz,PullIn_Median_Hz,PullIn_IQR_Hz,PullIn_Min_Hz,PullIn_Max_Hz,PullIn_Mean_RPM,PullIn_SD_RPM,N_Trials,N_Stalled
-1,Full (1),1,480.0,109.54,400.0,200.0,400,600,144.0,32.86,5,5
-2,Half (1/2),2,1000.0,200.0,1000.0,400.0,800,1200,150.0,30.0,5,5

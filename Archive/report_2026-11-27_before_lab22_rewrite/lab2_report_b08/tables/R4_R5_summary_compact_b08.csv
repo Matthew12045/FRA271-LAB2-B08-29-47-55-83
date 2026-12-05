@@ -1,7 +1,0 @@
-Mode,Microstep_M,Step_Angle_deg,Speed_Range_RPM,Sync_Max_Abs_Error_Pct,Sync_Mean_Abs_Error_Pct,Ripple_SD_200Hz_RPM,Ripple_SD_600Hz_RPM,Ripple_SD_1000_1600Hz_Mean_RPM,LPF_Ripple_SD_Mean_RPM,Stall_Summary
-Full (1),1,1.8,60–480,0.0056,0.0026,53.36,75.45,10.16,0.501,"2/5 stalled from 600 Hz (T1,2)"
-Half (1/2),2,0.9,30–240,0.0047,0.0021,37.29,68.54,10.84,0.367,0/5 stalled
-1/4,4,0.45,15–120,0.0597,0.0123,8.98,48.28,8.27,0.334,0/5 stalled
-1/8,8,0.225,7.5–60,0.1628,0.0338,7.06,10.09,8.28,0.247,0/5 stalled
-1/16,16,0.1125,3.75–30,0.2441,0.0871,5.47,6.28,5.53,0.222,0/5 stalled
-1/32,32,0.05625,1.875–15,0.1302,0.049,4.1,6.07,6.0,0.254,0/5 stalled
